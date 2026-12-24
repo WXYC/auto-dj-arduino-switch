@@ -15,22 +15,38 @@
 | D3 | Status LED | `OUTPUT` | D3 -> 220 ohm -> LED anode, cathode -> GND |
 | D5 | Manual toggle button | `INPUT_PULLUP` | Button NO terminal -> D5, common terminal -> GND |
 | GND | Common ground | -- | Shared with relay, button, and LED |
-| LED_BUILTIN | Heartbeat | `OUTPUT` | Onboard LED (blinks every second) |
 
-## Wiring Diagram
+## Wiring Diagrams
 
-```
-Mixing Board AUX Relay (dry contact)
-    Terminal A ──────── D2 (INPUT_PULLUP)
-    Terminal B ──────── GND
+**These drawings have not been tested on hardware.** Pin numbers match [`config.h`](../auto-dj-arduino-switch/config.h), and header positions follow [Arduino's Giga R1 pinout](https://docs.arduino.cc/resources/pinouts/ABX00063-full-pinout.pdf). If a pin changes, update the drawings too.
 
-Manual Toggle Button (22mm mushroom head, momentary)
-    NO terminal ──────── D5 (INPUT_PULLUP)
-    Common terminal ──── GND
+### Before you start
 
-Status LED
-    D3 ─── 220 ohm ─── LED (+) ─── LED (-) ─── GND
-```
+- Disconnect USB and power.
+- Attach the external WiFi antenna. Arduino's pinout says WiFi does not work without it.
+- Confirm which mixing board terminals carry the AUX relay contact, and that they are a dry (voltage-free) contact. Neither has been checked. Never connect a voltage to D2 or D5.
+
+### Hookup
+
+![Hookup diagram: Arduino, five-position connector, button, status LED and mixing board relay](diagrams/hookup.svg)
+
+### Schematic
+
+![Schematic: button on D5 and relay on D2 switch to ground, D3 drives the LED through 220 ohms](diagrams/schematic.svg)
+
+### Connector and harness
+
+![Connector positions and the wire at each one](diagrams/connector.svg)
+
+| Position | Signal | Wire | Connects to |
+|----------|--------|------|-------------|
+| 1 | GND | Black | Splice to relay, LED and button |
+| 2 | D2 | White | Relay Terminal A |
+| 3 | D3 | Green | 220 ohm resistor, then LED |
+| 4 | +5V | None | Reserved, leave empty |
+| 5 | D5 | Blue | Button NO contact |
+
+The five-position connector is proposed. The [enclosure specification](enclosure-specification.md), its OpenSCAD files and its parts list still describe a four-position connector with no place for the button. Before printing, they need a wider opening and bracket, a five-position plug and receptacle, and separate header pins in place of the single 1x4 housing, because the header sockets used are not next to each other.
 
 ## How It Works
 
@@ -39,11 +55,9 @@ The mixing board has an AUX relay contact that reflects whether the AUX channel 
 - **Relay open** (D2 reads HIGH via internal pullup): AUX is enabled, a live DJ is broadcasting.
 - **Relay closed** (D2 reads LOW, pulled to GND): AUX is disabled, auto DJ is active.
 
-The status LED mirrors this state:
-- **LED on:** Auto DJ is active (relay closed).
-- **LED off:** DJ is live (relay open).
-
-The built-in LED blinks once per second as a heartbeat indicator.
+The status LED shows whether auto DJ is active:
+- **Connected to the orchestrator:** the LED follows the state the orchestrator reports.
+- **Not connected:** the LED follows the relay, on when closed and off when open.
 
 ## Manual Toggle Button
 

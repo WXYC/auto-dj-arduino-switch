@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1010" width="1400" height="1010" role="img" aria-labelledby="t d" font-family="Helvetica, Arial, sans-serif">
+<title id="t">Auto DJ switch hookup diagram</title>
+<desc id="d">Wires from the Arduino Giga R1 WiFi through a five-position connector to a button on D5, a status LED on D3, and the mixing board AUX relay on D2, with a shared ground.</desc>
+<rect width="1400" height="1010" fill="#fff"/>
+<text x="50" y="52" font-size="28" text-anchor="start" font-weight="bold" fill="#1f2933">Auto DJ switch: hookup diagram</text>
+<text x="50" y="80" font-size="16" text-anchor="start" font-weight="normal" fill="#52606d">Not to scale. Not yet tested on hardware. Disconnect USB and power before wiring.</text>
+<rect x="40" y="110" width="560" height="750" rx="14" fill="#f8fafb" stroke="#7b8794" stroke-width="2" stroke-dasharray="9 7"/>
+<text x="62" y="140" font-size="14" text-anchor="start" font-weight="bold" fill="#52606d">INSIDE THE ENCLOSURE</text>
+<!-- board -->
+<rect x="80" y="190" width="270" height="640" rx="12" fill="#0b7a83" stroke="#075a61" stroke-width="2" />
+<rect x="120" y="172" width="60" height="34" rx="3" fill="#9aa5b1" stroke="#1f2933" stroke-width="2" />
+<rect x="238" y="176" width="40" height="24" rx="3" fill="#cbd2d9" stroke="#1f2933" stroke-width="2" />
+<text x="258" y="168" font-size="13" text-anchor="middle" font-weight="normal" fill="#1f2933">USB-C</text>
+<text x="150" y="164" font-size="13" text-anchor="middle" font-weight="normal" fill="#1f2933">USB-A</text>
+<circle cx="312" cy="206" r="7" fill="#f0b429" stroke="#1f2933" stroke-width="2"/>
+<polyline points="312,198 312,152 362,152" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<text x="370" y="157" font-size="14" text-anchor="start" font-weight="bold" fill="#1f2933">Attach the WiFi antenna</text>
+<text x="180" y="440" font-size="22" text-anchor="middle" font-weight="bold" fill="#fff">Arduino</text>
+<text x="180" y="468" font-size="20" text-anchor="middle" font-weight="bold" fill="#fff">Giga R1 WiFi</text>
+<text x="180" y="494" font-size="13" text-anchor="middle" font-weight="normal" fill="#d9f2f4">top view, USB end up</text>
+<rect x="324" y="222" width="20" height="566" rx="3" fill="#cbd2d9" stroke="#52606d" stroke-width="1" />
+<rect x="328" y="228" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="238" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">SCL1</text>
+<rect x="328" y="248.5" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="258.5" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">SDA1</text>
+<rect x="328" y="269.0" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="279.0" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">AREF</text>
+<rect x="328" y="289.5" width="12" height="12" rx="2" fill="#fff" stroke="#1f2933" stroke-width="1.5" />
+<text x="316" y="301.5" font-size="17" text-anchor="end" font-weight="bold" fill="#fff">GND</text>
+<rect x="328" y="310.0" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="320.0" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D13</text>
+<rect x="328" y="330.5" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="340.5" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D12</text>
+<rect x="328" y="351.0" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="361.0" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D11</text>
+<rect x="328" y="371.5" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="381.5" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D10</text>
+<rect x="328" y="392.0" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="402.0" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D9</text>
+<rect x="328" y="412.5" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="422.5" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D8</text>
+<rect x="328" y="445.0" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="455.0" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D7</text>
+<rect x="328" y="465.5" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="475.5" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D6</text>
+<rect x="328" y="486.0" width="12" height="12" rx="2" fill="#fff" stroke="#1f2933" stroke-width="1.5" />
+<text x="316" y="498.0" font-size="17" text-anchor="end" font-weight="bold" fill="#fff">D5</text>
+<rect x="328" y="506.5" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="516.5" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D4</text>
+<rect x="328" y="527.0" width="12" height="12" rx="2" fill="#fff" stroke="#1f2933" stroke-width="1.5" />
+<text x="316" y="539.0" font-size="17" text-anchor="end" font-weight="bold" fill="#fff">D3</text>
+<rect x="328" y="547.5" width="12" height="12" rx="2" fill="#fff" stroke="#1f2933" stroke-width="1.5" />
+<text x="316" y="559.5" font-size="17" text-anchor="end" font-weight="bold" fill="#fff">D2</text>
+<rect x="328" y="568.0" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="578.0" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D1</text>
+<rect x="328" y="588.5" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="598.5" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D0</text>
+<rect x="328" y="621.0" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="631.0" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D14</text>
+<rect x="328" y="641.5" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="651.5" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D15</text>
+<rect x="328" y="662.0" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="672.0" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D16</text>
+<rect x="328" y="682.5" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="692.5" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D17</text>
+<rect x="328" y="703.0" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="713.0" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D18</text>
+<rect x="328" y="723.5" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="733.5" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D19</text>
+<rect x="328" y="744.0" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="754.0" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D20</text>
+<rect x="328" y="764.5" width="12" height="12" rx="2" fill="#52606d" stroke="#1f2933" stroke-width="0" />
+<text x="316" y="774.5" font-size="12" text-anchor="end" font-weight="normal" fill="#b9e3e6">D21</text>
+<!-- internal harness -->
+<polyline points="334,492.0 400,492.0 400,400 575,400" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="334,492.0 400,492.0 400,400 575,400" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="334,492.0 400,492.0 400,400 575,400" fill="none" stroke="#1c7ed6" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="334,533.0 430,533.0 430,488 575,488" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="334,533.0 430,533.0 430,488 575,488" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="334,533.0 430,533.0 430,488 575,488" fill="none" stroke="#2f9e44" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="334,553.5 460,553.5 460,532 575,532" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="334,553.5 460,553.5 460,532 575,532" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="334,553.5 460,553.5 460,532 575,532" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="334,295.5 500,295.5 500,576 575,576" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="334,295.5 500,295.5 500,576 575,576" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="334,295.5 500,295.5 500,576 575,576" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<!-- field wiring -->
+<polyline points="625,400 700,400 700,240 915,240" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="625,400 700,400 700,240 915,240" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="625,400 700,400 700,240 915,240" fill="none" stroke="#1c7ed6" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="625,488 915,488" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="625,488 915,488" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="625,488 915,488" fill="none" stroke="#2f9e44" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="625,532 700,532 700,730 915,730" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="625,532 700,532 700,730 915,730" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="625,532 700,532 700,730 915,730" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="625,576 665,576 665,866 775,866" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="625,576 665,576 665,866 775,866" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="625,576 665,576 665,866 775,866" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="855,848 1290,848 1290,730 1225,730" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="855,848 1290,848 1290,730 1225,730" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="855,848 1290,848 1290,730 1225,730" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="855,866 1312,866 1312,488 1225,488" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="855,866 1312,866 1312,488 1225,488" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="855,866 1312,866 1312,488 1225,488" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="855,884 1334,884 1334,240 1225,240" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="855,884 1334,884 1334,240 1225,240" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="855,884 1334,884 1334,240 1225,240" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<!-- connector -->
+<rect x="560" y="372" width="80" height="232" rx="6" fill="#d3f9d8" stroke="#2b8a3e" stroke-width="2.5" />
+<circle cx="600" cy="400" r="14" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="600" y="405" font-size="15" text-anchor="middle" font-weight="bold" fill="#1f2933">5</text>
+<circle cx="600" cy="444" r="14" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="600" y="449" font-size="15" text-anchor="middle" font-weight="bold" fill="#1f2933">4</text>
+<circle cx="600" cy="488" r="14" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="600" y="493" font-size="15" text-anchor="middle" font-weight="bold" fill="#1f2933">3</text>
+<circle cx="600" cy="532" r="14" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="600" y="537" font-size="15" text-anchor="middle" font-weight="bold" fill="#1f2933">2</text>
+<circle cx="600" cy="576" r="14" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="600" y="581" font-size="15" text-anchor="middle" font-weight="bold" fill="#1f2933">1</text>
+<text x="590" y="628" font-size="15" text-anchor="end" font-weight="bold" fill="#1f2933">5-position connector</text>
+<text x="652" y="449" font-size="14" text-anchor="start" font-weight="normal" fill="#52606d">+5V reserved: leave empty</text>
+<text x="646" y="391" font-size="14" text-anchor="start" font-weight="bold" fill="#1f2933">D5</text>
+<text x="646" y="479" font-size="14" text-anchor="start" font-weight="bold" fill="#1f2933">D3</text>
+<text x="646" y="523" font-size="14" text-anchor="start" font-weight="bold" fill="#1f2933">D2</text>
+<text x="646" y="567" font-size="14" text-anchor="start" font-weight="bold" fill="#1f2933">GND</text>
+<!-- button -->
+<rect x="900" y="140" width="340" height="170" rx="10" fill="#fff5f5" stroke="#c92a2a" stroke-width="2.5" />
+<text x="1070" y="168" font-size="18" text-anchor="middle" font-weight="bold" fill="#1f2933">Toggle button</text>
+<circle cx="915" cy="240" r="8" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<circle cx="1225" cy="240" r="8" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<polyline points="923,240 1038.0,240" fill="none" stroke="#1f2933" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1102.0,240 1217,240" fill="none" stroke="#1f2933" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1034.0,226 1106.0,226" fill="none" stroke="#1f2933" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1070.0,226 1070.0,208" fill="none" stroke="#1f2933" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1052.0,208 1088.0,208" fill="none" stroke="#1f2933" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="1038.0" cy="240" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<circle cx="1102.0" cy="240" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="922" y="268" font-size="14" text-anchor="start" font-weight="bold" fill="#1f2933">NO side 1</text>
+<text x="1218" y="268" font-size="14" text-anchor="end" font-weight="bold" fill="#1f2933">NO side 2</text>
+<text x="1070" y="296" font-size="14" text-anchor="middle" font-weight="normal" fill="#52606d">Use the normally open pair. Leave NC empty.</text>
+<!-- LED and resistor -->
+<rect x="900" y="390" width="340" height="170" rx="10" fill="#f4fcf5" stroke="#2b8a3e" stroke-width="2.5" />
+<text x="1070" y="418" font-size="18" text-anchor="middle" font-weight="bold" fill="#1f2933">Status LED</text>
+<circle cx="915" cy="488" r="8" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<circle cx="1225" cy="488" r="8" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<polyline points="923,488 959,488" fill="none" stroke="#1f2933" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="959,488 965,478 977,498 989,478 1001,498 1013,478 1025,498 1031,488" fill="none" stroke="#1f2933" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1031,488 1094,488" fill="none" stroke="#1f2933" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<path d="M1094,470 L1094,506 L1126,488 Z" fill="#8ce99a" stroke="#1f2933" stroke-width="2.5"/>
+<polyline points="1126,470 1126,506" fill="none" stroke="#1f2933" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1108,464 1120,450" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1113,451 1120,450 1119,457" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1122,464 1134,450" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1127,451 1134,450 1133,457" fill="none" stroke="#1f2933" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1126,488 1217,488" fill="none" stroke="#1f2933" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="995" y="520" font-size="14" text-anchor="middle" font-weight="bold" fill="#1f2933">220 ohm</text>
+<text x="1084" y="520" font-size="18" text-anchor="middle" font-weight="bold" fill="#1f2933">+</text>
+<text x="1140" y="520" font-size="18" text-anchor="middle" font-weight="bold" fill="#1f2933">−</text>
+<text x="1070" y="546" font-size="14" text-anchor="middle" font-weight="normal" fill="#52606d">Long leg (+) to the resistor, short leg (−) to GND.</text>
+<!-- relay -->
+<rect x="900" y="630" width="340" height="170" rx="10" fill="#f3f0ff" stroke="#5f3dc4" stroke-width="2.5" />
+<text x="1070" y="658" font-size="18" text-anchor="middle" font-weight="bold" fill="#1f2933">Mixing board AUX relay</text>
+<circle cx="915" cy="730" r="8" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<circle cx="1225" cy="730" r="8" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<polyline points="923,730 1038.0,730" fill="none" stroke="#1f2933" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1102.0,730 1217,730" fill="none" stroke="#1f2933" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="1040.0,730 1096.0,708" fill="none" stroke="#1f2933" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" />
+<circle cx="1038.0" cy="730" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<circle cx="1102.0" cy="730" r="5" fill="#fff" stroke="#1f2933" stroke-width="2"/>
+<text x="922" y="758" font-size="14" text-anchor="start" font-weight="bold" fill="#1f2933">Terminal A</text>
+<text x="1218" y="758" font-size="14" text-anchor="end" font-weight="bold" fill="#1f2933">Terminal B</text>
+<text x="1070" y="786" font-size="14" text-anchor="middle" font-weight="normal" fill="#52606d">Dry contact only. Terminals unconfirmed.</text>
+<!-- ground splice -->
+<rect x="760" y="832" width="110" height="68" rx="8" fill="#ffe8cc" stroke="#d9480f" stroke-width="2.5" />
+<text x="815" y="862" font-size="14" text-anchor="middle" font-weight="bold" fill="#1f2933">GND splice</text>
+<text x="815" y="882" font-size="13" text-anchor="middle" font-weight="normal" fill="#1f2933">4 wires</text>
+<text x="50" y="938" font-size="16" text-anchor="start" font-weight="bold" fill="#1f2933">Wire colors</text>
+<polyline points="170,933 204,933" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="170,933 204,933" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="170,933 204,933" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<text x="216" y="938" font-size="15" text-anchor="start" font-weight="normal" fill="#1f2933">GND  black</text>
+<polyline points="335,933 369,933" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="335,933 369,933" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="335,933 369,933" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="381" y="938" font-size="15" text-anchor="start" font-weight="normal" fill="#1f2933">D2  white</text>
+<polyline points="500,933 534,933" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="500,933 534,933" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="500,933 534,933" fill="none" stroke="#2f9e44" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="546" y="938" font-size="15" text-anchor="start" font-weight="normal" fill="#1f2933">D3  green</text>
+<polyline points="665,933 699,933" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="665,933 699,933" fill="none" stroke="#1f2933" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" />
+<polyline points="665,933 699,933" fill="none" stroke="#1c7ed6" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
+<text x="711" y="938" font-size="15" text-anchor="start" font-weight="normal" fill="#1f2933">D5  blue (proposed)</text>
+<text x="50" y="968" font-size="15" text-anchor="start" font-weight="normal" fill="#52606d">Wires that cross are not joined. With the Ethernet shield fitted, use the same-named sockets on top of the shield.</text>
+<text x="50" y="992" font-size="15" text-anchor="start" font-weight="bold" fill="#c92a2a">Never connect a voltage to D2 or D5. If the mixing board terminals are not a voltage-free contact, stop.</text>
+</svg>
