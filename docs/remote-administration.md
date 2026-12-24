@@ -29,7 +29,7 @@ These are the most operationally urgent candidates for remote updates. Both chan
 
 | Parameter | Current value | Why it changes |
 |-----------|--------------|----------------|
-| `WIFI_SSID` | `UNC-PSK` | Could change if the university restructures its network |
+| `WIFI_SSID` | `26-27-UNC-PSK` | UNC renames the network every academic year |
 | `WIFI_PASS` | *(secret)* | UNC rotates the PSK password annually |
 | `AUTO_DJ_API_KEY` | *(secret)* | Must match the server-side env var; any rotation would brick the device |
 

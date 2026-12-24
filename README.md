@@ -88,7 +88,7 @@ In Arduino IDE, install **Arduino Mbed OS GIGA Boards** via Boards Manager.
 
 ### 2. Register the Arduino's MAC address
 
-The Arduino connects to UNC-PSK WiFi. Register its MAC address at [UNC ITS](https://unc.edu/mydevices). To find the MAC address, upload a sketch that prints `WiFi.macAddress()` to Serial, or check the Serial output at boot (this sketch prints it during WiFi setup).
+The Arduino connects to UNC's annual PSK WiFi network, which only admits registered devices. Follow [Register the board](docs/unc-network-runbook.md#register-the-board) in the UNC network runbook. The sketch prints the MAC address to Serial at boot.
 
 ### 3. Configure secrets
 
@@ -97,7 +97,8 @@ cp auto-dj-arduino-switch/secrets.h.example auto-dj-arduino-switch/secrets.h
 ```
 
 Edit `secrets.h` with:
-- UNC-PSK WiFi password
+- `WIFI_SSID`, the current year's network name (for example `26-27-UNC-PSK`)
+- `WIFI_PASS`, the current year's password
 - `AUTO_DJ_KEY` (must match the orchestrator's `AUTO_DJ_KEY` env var)
 
 ### 4. Orchestrator-side configuration
@@ -127,9 +128,9 @@ The sketch logs state transitions, track detections, and API calls to Serial at 
 
 ## Maintenance
 
-### Annual UNC-PSK password change
+### Annual UNC WiFi change
 
-The UNC-PSK password changes yearly. Update `secrets.h` and re-upload the sketch. The Arduino's MAC address may also need re-registration.
+The [password](https://its.unc.edu/2024/05/14/guest-wi-fi-networks-to-limit-access/) and [network name](https://itsstatus.unc.edu/incidents/gldf2wglwgn9) both change every academic year. Follow [Annual WiFi change](docs/unc-network-runbook.md#annual-wifi-change), and see the same runbook for handing the board to a new administrator.
 
 ### API key rotation
 
@@ -167,6 +168,7 @@ Tests run automatically on push and PR via GitHub Actions (`.github/workflows/te
 | [docs/networking-spec.md](docs/networking-spec.md) | All network traffic, both flowsheet backends, credentials, management protocol, `wxyc-shared` types, implementation phases |
 | [docs/remote-administration.md](docs/remote-administration.md) | Parameter inventory: every configurable value and why it might change |
 | [docs/remote-access-roadmap.md](docs/remote-access-roadmap.md) | Original phased plan (superseded by networking-spec.md) |
+| [docs/unc-network-runbook.md](docs/unc-network-runbook.md) | UNC network registration, annual WiFi change, administrator handover, troubleshooting |
 | [docs/wiring.md](docs/wiring.md) | Hardware wiring: relay, LED, pin assignments |
 
 ## Known Limitations
