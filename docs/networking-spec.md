@@ -2323,7 +2323,7 @@ The per-call client creation pattern is preserved. Over Ethernet this is unneces
 **Studio prerequisites**:
 
 1. **Verify that the WXYC studio has a live Ethernet jack.** University buildings typically have wall jacks, but they may be deactivated. Contact UNC ITS to activate one if needed.
-2. **Register the Ethernet shield's MAC address** with UNC ITS (same process as WiFi: [unc.edu/mydevices](https://unc.edu/mydevices)). The W5500's MAC is printed on the shield or can be set in software.
+2. **Register the Ethernet shield's MAC address** with UNC ITS (same process as WiFi: [UNC network runbook](unc-network-runbook.md#register-the-board)). The W5500's MAC is printed on the shield or can be set in software.
 3. **Confirm outbound access on port 443** from the wired VLAN. Campus wired networks sometimes have different firewall rules than WiFi.
 
 | File | Change |
