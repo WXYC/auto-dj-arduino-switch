@@ -44,6 +44,7 @@ bool MgmtClient::connectWs() {
         // network interface when first used, so WiFi must be running.
         tlsTransport.setCACert(caCertificate);
     }
+    clearCommands();
     WsRequest request = {host, (uint16_t)port, wsPath, "X-Auto-DJ-Key", authKey};
     if (ws.begin(request)) {
         while (ws.state() == WS_HANDSHAKE) {
@@ -53,6 +54,7 @@ bool MgmtClient::connectWs() {
     }
     wasOpen = ws.isOpen();
     if (!wasOpen) {
+        clearCommands();
         Serial.print("[WS] Not connected: ");
         Serial.print(ws.reason());
         Serial.print(", HTTP status ");
@@ -65,9 +67,15 @@ void MgmtClient::poll() {
     ws.poll();
     if (wasOpen && !ws.isOpen()) {
         wasOpen = false;
+        clearCommands();
         Serial.print("[WS] Disconnected: ");
         Serial.println(ws.reason());
     }
+}
+
+void MgmtClient::clearCommands() {
+    commandHead = 0;
+    commandCount = 0;
 }
 
 void MgmtClient::send(const String& payload) {

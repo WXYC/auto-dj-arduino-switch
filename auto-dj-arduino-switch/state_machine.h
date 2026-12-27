@@ -64,7 +64,7 @@ struct Inputs {
     bool channelUp;           // management channel currently connected + authed
 
     // Inbound-message facts (parsed by mgmt_protocol, passed in flat)
-    bool gotCommand;
+    bool gotCommand;          // implies channelUp, so an ack can be sent
     CommandAction commandAction;
     bool gotActiveResult;     // an ack/command carried result.active
     bool activeResult;
