@@ -1,25 +1,12 @@
 #include "mgmt_client.h"
 #include <ArduinoHttpClient.h>
+#include <mbedtls/entropy_poll.h>
 #include "config.h"
-
-extern "C" {
-#include "hal/trng_api.h"
-}
 
 /** Fill `out` from the board's hardware random number generator. */
 static bool hardwareRandom(uint8_t* out, size_t length) {
-    trng_t trng;
-    trng_init(&trng);
     size_t filled = 0;
-    while (filled < length) {
-        size_t count = 0;
-        if (trng_get_bytes(&trng, out + filled, length - filled, &count) != 0 || count == 0) {
-            break;
-        }
-        filled += count;
-    }
-    trng_free(&trng);
-    return filled == length;
+    return mbedtls_hardware_poll(nullptr, out, length, &filled) == 0 && filled == length;
 }
 
 MgmtClient::MgmtClient(const char* host, int port, const char* wsPath, const char* hbPath,
@@ -27,9 +14,7 @@ MgmtClient::MgmtClient(const char* host, int port, const char* wsPath, const cha
     : host(host), port(port), wsPath(wsPath), hbPath(hbPath), cmdPath(cmdPath),
       authKey(authKey), useTls(useTls),
       ws(useTls ? static_cast<Client&>(tlsTransport) : static_cast<Client&>(plainTransport),
-         hardwareRandom, WS_RESPONSE_TIMEOUT_MS, WS_IDLE_TIMEOUT_MS) {}
-
-void MgmtClient::setUp() {
+         hardwareRandom, WS_RESPONSE_TIMEOUT_MS, WS_IDLE_TIMEOUT_MS) {
     ws.onText(
         [](void* context, const char* text, size_t) {
             static_cast<MgmtClient*>(context)->onMessage(text);
@@ -38,7 +23,6 @@ void MgmtClient::setUp() {
 }
 
 bool MgmtClient::connectWs() {
-    setUp();  // in case the caller forgot
     if (useTls && caCertificate != nullptr) {
         // Here rather than in setCaCertificate(): the TLS client looks up the
         // network interface when first used, so WiFi must be running.
@@ -52,21 +36,20 @@ bool MgmtClient::connectWs() {
             delay(1);
         }
     }
-    wasOpen = ws.isOpen();
-    if (!wasOpen) {
+    if (!ws.isOpen()) {
         clearCommands();
         Serial.print("[WS] Not connected: ");
         Serial.print(ws.reason());
         Serial.print(", HTTP status ");
         Serial.println(ws.httpStatus());
     }
-    return wasOpen;
+    return ws.isOpen();
 }
 
 void MgmtClient::poll() {
+    bool wasOpen = ws.isOpen();  // a connection only ends inside ws.poll() or ws.begin()
     ws.poll();
     if (wasOpen && !ws.isOpen()) {
-        wasOpen = false;
         clearCommands();
         Serial.print("[WS] Disconnected: ");
         Serial.println(ws.reason());

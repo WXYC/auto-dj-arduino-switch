@@ -142,16 +142,11 @@ INSTANTIATE_TEST_SUITE_P(
 
 // ========== Encoding ==========
 
-// RFC 6455 section 5.7: a single-frame masked text message.
-TEST(WsEncode, MatchesTheRfcMaskedHello) {
-    EXPECT_EQ(encode(WS_OP_TEXT, text("Hello"), RFC_MASK),
-              (Bytes{0x81, 0x85, 0x37, 0xfa, 0x21, 0x3d, 0x7f, 0x9f, 0x4d, 0x51, 0x58}));
-}
-
-// RFC 6455 section 5.7: a masked pong carrying "Hello".
-TEST(WsEncode, MatchesTheRfcMaskedPong) {
-    EXPECT_EQ(encode(WS_OP_PONG, text("Hello"), RFC_MASK),
-              (Bytes{0x8a, 0x85, 0x37, 0xfa, 0x21, 0x3d, 0x7f, 0x9f, 0x4d, 0x51, 0x58}));
+// RFC 6455 section 5.7: "Hello" as a masked text message and as a masked pong.
+TEST(WsEncode, MatchesTheRfcMaskedFrames) {
+    const Bytes rest = {0x85, 0x37, 0xfa, 0x21, 0x3d, 0x7f, 0x9f, 0x4d, 0x51, 0x58};
+    EXPECT_EQ(encode(WS_OP_TEXT, text("Hello"), RFC_MASK), Bytes{0x81} + rest);
+    EXPECT_EQ(encode(WS_OP_PONG, text("Hello"), RFC_MASK), Bytes{0x8a} + rest);
 }
 
 struct LengthCase {
@@ -170,12 +165,12 @@ TEST_P(WsEncodeLength, UsesTheShortestForm) {
 INSTANTIATE_TEST_SUITE_P(Boundaries, WsEncodeLength,
                          ::testing::Values(LengthCase{0, {0x81, 0x80}}, LengthCase{125, {0x81, 0xfd}},
                                            LengthCase{126, {0x81, 0xfe, 0x00, 0x7e}},
-                                           LengthCase{65535, {0x81, 0xfe, 0xff, 0xff}},
-                                           LengthCase{65536, {0x81, 0xff, 0, 0, 0, 0, 0, 1, 0, 0}}));
+                                           LengthCase{65535, {0x81, 0xfe, 0xff, 0xff}}));
 
 TEST(WsEncode, RefusesAFrameThatDoesNotFit) {
     EXPECT_EQ(encode(WS_OP_TEXT, text("Hello"), RFC_MASK, 10).size(), 0u);
     EXPECT_EQ(encode(WS_OP_TEXT, text("Hello"), RFC_MASK, 11).size(), 11u);
+    EXPECT_EQ(encode(WS_OP_TEXT, Bytes(65536, 'x'), RFC_MASK).size(), 0u);
 }
 
 // ========== Decoding ==========
@@ -252,11 +247,8 @@ INSTANTIATE_TEST_SUITE_P(
         ViolationCase{"ContinuationWithoutAMessage", {0x80}, 1002},
         ViolationCase{"NewMessageInsideAnother", {0x01, 0x01, 'a', 0x81}, 1002},
         ViolationCase{"PaddedLength16", {0x81, 0x7e, 0x00, 0x7d}, 1002},
-        ViolationCase{"PaddedLength64", {0x81, 0x7f, 0, 0, 0, 0, 0, 0, 0xff, 0xff}, 1002},
-        ViolationCase{"NegativeLength64", {0x81, 0x7f, 0x80, 0, 0, 0, 0, 0, 0, 0}, 1002},
         ViolationCase{"TooBig16", {0x81, 0x7e, 0x08, 0x01}, 1009},
-        ViolationCase{"TooBig64", {0x81, 0x7f, 0, 0, 0, 0, 0, 1, 0, 0}, 1009},
-        ViolationCase{"HugeLength64", {0x81, 0x7f, 0x7f, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff}, 1009},
+        ViolationCase{"AnyLength64", {0x81, 0x7f}, 1009},
         ViolationCase{"FragmentsTooBigTogether",
                       Bytes{0x01, 0x7e, 0x08, 0x00} + Bytes(WS_MAX_MESSAGE, 'x') + Bytes{0x80, 0x01}, 1009},
         ViolationCase{"Binary", {0x82}, 1003},

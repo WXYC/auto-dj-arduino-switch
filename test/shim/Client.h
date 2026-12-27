@@ -3,7 +3,7 @@
  *
  * Mirrors the Arduino core Client class: extends Stream with connection
  * management and buffered write. FakeClient (test/fake_client.h) provides
- * a concrete implementation for injecting pre-loaded HTTP responses.
+ * a concrete implementation that lets a test play the server.
  */
 #ifndef CLIENT_H_SHIM
 #define CLIENT_H_SHIM

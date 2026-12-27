@@ -12,8 +12,7 @@
 enum WsState {
     WS_CLOSED,
     WS_HANDSHAKE,  // connected, waiting for the upgrade response
-    WS_OPEN,
-    WS_CLOSING     // sent a close frame, waiting for the server's
+    WS_OPEN
 };
 
 /** Fill `out` with unpredictable bytes. Returns false if none are available. */
@@ -25,8 +24,8 @@ typedef void (*WsTextHandler)(void* context, const char* text, size_t length);
 class WsClient {
 public:
     /**
-     * `responseTimeoutMs` bounds the wait for the upgrade response, for the
-     * server's half of a close, and for a blocked write to move. `idleTimeoutMs` drops an open connection that has
+     * `responseTimeoutMs` bounds the wait for the upgrade response and for a
+     * blocked write to move. `idleTimeoutMs` drops an open connection that has
      * delivered nothing for that long, so it must exceed the server's ping
      * interval.
      */
@@ -45,7 +44,8 @@ public:
 
     /**
      * Send and receive whatever is ready, then check the timeouts. Does not wait
-     * for data. Call it on every loop iteration.
+     * for data, but the Giga's clients can wait about 1.5 s in each blocked
+     * write. Call it on every loop iteration.
      */
     void poll();
 
@@ -55,9 +55,6 @@ public:
      * connections, so a message lost in a drop is never repeated.
      */
     bool sendText(const char* text, size_t length);
-
-    /** Start a normal close. poll() finishes it. */
-    void close();
 
     WsState state() const { return current; }
     bool isOpen() const { return current == WS_OPEN; }
@@ -77,7 +74,7 @@ private:
     void receiveFrameByte(uint8_t byte);
     void flushOutbox();
     bool sendFrame(WsOpcode opcode, const uint8_t* payload, size_t length);
-    bool sendClose(uint16_t code);
+    void sendClose(uint16_t code);
     void checkTimeouts();
     void drop(const char* reason);
 
@@ -91,7 +88,7 @@ private:
     WsState current;
     const char* lastReason;
     int lastHttpStatus;
-    unsigned long stateSinceMs;
+    unsigned long handshakeSinceMs;
     unsigned long lastReceivedMs;
 
     char head[WS_MAX_RESPONSE_HEAD + 1];

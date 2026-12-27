@@ -819,7 +819,7 @@ NAT gateways and campus firewalls kill idle TCP connections, typically after 60-
 
 - **Heartbeat interval (30s)** acts as an application-level keepalive. The server expects a heartbeat at least this often; absence triggers a "device offline" alert.
 - **WebSocket ping/pong frames** as a transport-level keepalive. The orchestrator pings every `WS_PING_INTERVAL_MS` (15 seconds by default) and closes a connection that has not answered by the next ping. The Arduino answers each ping from `loop()`.
-- **Idle timeout** on the Arduino. If nothing at all arrives for `WS_IDLE_TIMEOUT_MS` (45 seconds, three missed pings), the Arduino drops the connection and reconnects. Data already waiting is read first, so a long pause in `loop()` does not count as silence.
+- **Idle timeout** on the Arduino. If nothing at all arrives for `WS_IDLE_TIMEOUT_MS` (45 seconds, three missed pings), the Arduino drops the connection and reconnects. This must stay above the ping interval. Data already waiting is read first, so a long pause in `loop()` does not count as silence.
 
 #### 3.6.6 Client Implementation
 

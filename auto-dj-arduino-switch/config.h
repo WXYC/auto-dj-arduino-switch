@@ -9,7 +9,7 @@
 // ========== Timing (milliseconds) ==========
 #define DEBOUNCE_MS 50
 #define WS_HEARTBEAT_MS 30000          // Management-channel heartbeat (Ethernet/WS)
-#define WS_RESPONSE_TIMEOUT_MS 3000    // Longest wait for the upgrade response, a close reply or a blocked write
+#define WS_RESPONSE_TIMEOUT_MS 3000    // Longest wait for the upgrade response or a blocked write
 #define WS_IDLE_TIMEOUT_MS 45000       // Drop a silent connection: three missed orchestrator pings (15s apart)
 #define HTTP_POLL_INTERVAL_MS 60000    // Management-channel poll (WiFi fallback)
 #define WIFI_RETRY_INTERVAL_MS 5000    // 5s WiFi reconnect delay
