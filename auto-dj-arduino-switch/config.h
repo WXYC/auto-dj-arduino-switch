@@ -28,9 +28,4 @@
 // ========== Firmware ==========
 #define FIRMWARE_VERSION "2.0.0"
 
-// ========== NTP ==========
-// Still needed for the button_toggle timestamp and heartbeat uptime telemetry.
-#define NTP_SERVER "pool.ntp.org"
-#define UTC_OFFSET_SECONDS -18000 // Eastern Time (UTC-5)
-
 #endif

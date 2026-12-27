@@ -4,6 +4,8 @@ An Arduino Giga R1 WiFi sketch that **reports** the mixing board's AUX relay sta
 
 > **Note:** Earlier firmware wrote tracks to tubafrenzy directly. That responsibility now lives in the orchestrator; the Arduino no longer polls AzuraCast or writes flowsheets. See [docs/networking-spec.md](docs/networking-spec.md).
 
+> **Status:** The orchestrator exists but has not been deployed yet ([auto-dj-orchestrator#26](https://github.com/WXYC/auto-dj-orchestrator/issues/26)). The firmware connects over WiFi only; support for the Ethernet shield is planned ([#45](https://github.com/WXYC/auto-dj-arduino-switch/issues/45)).
+
 ## Why?
 
 When auto DJ is playing and no DJ is logged into the flowsheet, those tracks are not recorded in WXYC's playback history. The orchestrator fills that gap; this device tells it when the auto DJ is on the air (relay) and lets an operator toggle it manually (button).
@@ -17,20 +19,6 @@ flowchart LR
     ARD <-->|"WS mgmt channel<br>(HTTP fallback)"| ORCH["auto-dj-orchestrator"]
     ORCH <-->|Now Playing| AZ["AzuraCast<br>remote.wxyc.org"]
     ORCH -->|join / entry / end| BS["Backend-Service<br>(mirrors to tubafrenzy)"]
-```
-
-### Planned Architecture
-
-A management server will sit between AzuraCast and the Arduino, subscribing to AzuraCast's Centrifugo real-time feed and relaying Now Playing updates over a single WebSocket that also carries management commands and heartbeat telemetry. An Ethernet shield provides the stable persistent connection required for WebSocket; WiFi remains as a fallback with direct AzuraCast polling.
-
-```mermaid
-flowchart LR
-    MB["Mixing Board<br>AUX Relay"] -->|D2| ARD
-    BTN["Toggle button"] -->|D5| ARD
-    ARD["Arduino Giga R1 WiFi<br>(+ Ethernet Shield, Phase 2)"]
-    ARD <-->|"WS mgmt channel<br>(heartbeat, button_toggle,<br>ack, commands)<br>HTTP fallback over WiFi"| ORCH["auto-dj-orchestrator"]
-    ORCH <-->|now-playing| AZ["AzuraCast"]
-    ORCH -->|flowsheet writes| BS["Backend-Service<br>(mirrors to tubafrenzy)"]
 ```
 
 See [docs/networking-spec.md](docs/networking-spec.md) for the comprehensive networking specification (all protocols, authentication, shared types, and implementation phases). The [original roadmap](docs/remote-access-roadmap.md) is preserved for git history.
@@ -50,15 +38,16 @@ stateDiagram-v2
 ```
 
 - **BOOTING:** Pre-transport.
-- **CONNECTING:** Bringing up a transport (Ethernet WS primary, WiFi fallback) and the management channel; covers the WiFi reconnect window.
-- **CONNECTED:** A transport + the management channel are up. Reports relay changes and button presses, sends periodic heartbeats, handles commands (pause/resume/ping/restart), and drives the LED from the orchestrator-reported active flag.
-- **ERROR_STATE:** Transport setup failed repeatedly; back off and retry.
+- **CONNECTING:** Bringing up WiFi and the management channel; covers the WiFi reconnect window.
+- **CONNECTED:** WiFi and the management channel are up. Reports relay changes and button presses, sends periodic heartbeats, handles [commands](docs/remote-administration.md#remote-commands), and drives the LED from the orchestrator-reported active flag.
+- **ERROR_STATE:** Connecting failed repeatedly. Goes back to CONNECTING as soon as WiFi is up.
 
 ## Hardware
 
 - Arduino Giga R1 WiFi
-- Arduino Ethernet Shield Rev2 (W5500 + SD)
+- Arduino Ethernet Shield Rev2 (W5500 + SD), not used by the current firmware
 - Dry contact relay from mixing board AUX channel
+- Momentary push button (manual toggle)
 - 220 ohm resistor + LED (optional status indicator)
 
 See [docs/wiring.md](docs/wiring.md) for wiring details.
@@ -118,13 +107,14 @@ Connect the mixing board's AUX relay contact to pin D2 and GND. See [docs/wiring
 Edit `config.h` to change:
 
 - Pin assignments (`RELAY_PIN`, `STATUS_LED_PIN`, `BUTTON_PIN`)
-- Heartbeat / poll intervals
+- Debounce, heartbeat, and WiFi retry timing
 - Orchestrator host, port, paths, and `ORCHESTRATOR_USE_TLS`
-- NTP server and timezone offset
+
+See [docs/remote-administration.md](docs/remote-administration.md) for every parameter.
 
 ## Serial Monitor
 
-The sketch logs state transitions, track detections, and API calls to Serial at 115200 baud. Connect via Arduino IDE Serial Monitor for debugging.
+The sketch logs the board's MAC address, WiFi connection progress, its IP address, and state transitions to Serial at 115200 baud. It does not log relay changes, button presses, or messages to and from the orchestrator. Connect via Arduino IDE Serial Monitor for debugging.
 
 ## Maintenance
 
@@ -140,7 +130,7 @@ To rotate the key, update both:
 
 ## Running Tests
 
-Sketch modules are tested on desktop using GoogleTest with an Arduino shim layer. No Arduino hardware or SDK required. The shim provides `String`, `Print`, `Stream`, `Client`, GPIO stubs, and controllable `millis()`. Real ArduinoHttpClient and ArduinoJson libraries are compiled against the shim via CMake FetchContent.
+Sketch modules are tested on desktop using GoogleTest with an Arduino shim layer. No Arduino hardware or SDK required. The shim provides `String`, `Print`, `Stream`, `Client`, GPIO stubs, and controllable `millis()`. The real ArduinoJson library is compiled against the shim via CMake FetchContent.
 
 **49 tests** cover:
 
@@ -169,10 +159,11 @@ Tests run automatically on push and PR via GitHub Actions (`.github/workflows/te
 | [docs/remote-administration.md](docs/remote-administration.md) | Parameter inventory: every configurable value and why it might change |
 | [docs/remote-access-roadmap.md](docs/remote-access-roadmap.md) | Original phased plan (superseded by networking-spec.md) |
 | [docs/unc-network-runbook.md](docs/unc-network-runbook.md) | UNC network registration, annual WiFi change, administrator handover, troubleshooting |
-| [docs/wiring.md](docs/wiring.md) | Hardware wiring: relay, LED, pin assignments |
+| [docs/wiring.md](docs/wiring.md) | Hardware wiring: relay, button, LED, pin assignments |
 
 ## Known Limitations
 
-- **WiFi reconnection blocks for ~36 seconds** (known Giga R1 firmware limitation). During this time, the state machine is frozen. Track changes during a WiFi outage are not logged retroactively.
+- **WiFi reconnection blocks for ~36 seconds** (known Giga R1 firmware limitation). During this time, the state machine is frozen.
+- **Inputs are not queued while disconnected.** A button press made while the board is not in `CONNECTED` does not send a toggle, so press it again once the board reconnects. The board reports the current relay position in its first periodic heartbeat after reconnecting.
 - **No watchdog timer** yet. Long-running reliability depends on the Giga R1's stability. A hardware watchdog could be added for 24/7 operation.
-- **NTP dependency:** If NTP time sync fails, the show cannot start (the `startingHour` and `workingHour` parameters require epoch milliseconds).
+- **No clock:** The board has no time source. The `timestamp` in a `button_toggle` message comes from `WiFi.getTime()`, which [always returns 0](https://github.com/arduino/ArduinoCore-mbed/blob/4.5.0/libraries/WiFi/src/WiFi.cpp) in the Giga board package. The orchestrator uses it only to label its reply, so toggling does not depend on it.
