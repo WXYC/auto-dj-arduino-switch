@@ -4,29 +4,41 @@
 #include <Arduino.h>
 #include "state_machine.h"
 #include "mgmt_protocol.h"
+#include "ws_client.h"
+#include <WiFi.h>
+#include <WiFiSSLClient.h>
 
 // I/O wrapper for the orchestrator management channel. All JSON assembly/parsing
-// lives in mgmt_protocol (pure, desktop-tested); this class only does sockets:
-// the WebSocket (Ethernet primary) and the HTTP poll fallback (WiFi). It is
-// NOT compiled in CI -- it #include <ArduinoWebsockets.h>, which is unavailable
-// on the desktop runner.
-#include <ArduinoWebsockets.h>
+// lives in mgmt_protocol and the WebSocket client in ws_client (both
+// desktop-tested); this class joins them to the board's WiFi, TLS and random
+// number generator, and holds the unused HTTP fallback.
 
 class MgmtClient {
 public:
     MgmtClient(const char* host, int port, const char* wsPath, const char* hbPath,
                const char* cmdPath, const char* authKey, bool useTls);
 
-    /** Register the auth header + callbacks once (before the first connectWs). */
+    /** Register the message callback once (before the first connectWs). */
     void setUp();
 
-    /** Open the WebSocket. Returns true on success. Safe to call repeatedly. */
+    /**
+     * Use this PEM CA certificate to check the server when TLS is on, instead of
+     * the certificates stored on the board. `pem` must stay valid. Certificate
+     * checking is always on, so without a matching CA the connection fails.
+     */
+    void setCaCertificate(const char* pem) { caCertificate = pem; }
+
+    /**
+     * Open the WebSocket. Returns true on success. Safe to call repeatedly.
+     * Blocks while the transport connects, then for about
+     * WS_RESPONSE_TIMEOUT_MS for the upgrade response.
+     */
     bool connectWs();
 
     /** Pump the WebSocket receive loop. Call every loop iteration. */
     void poll();
 
-    bool channelUp() const { return connected; }
+    bool channelUp() const { return ws.isOpen(); }
 
     /** Send a pre-assembled JSON frame over the WebSocket. */
     void send(const String& payload);
@@ -54,9 +66,12 @@ private:
     const char* authKey;
     bool useTls;
 
-    websockets::WebsocketsClient ws;
-    bool connected = false;
-    bool setUpDone = false;
+    const char* caCertificate = nullptr;
+
+    WiFiClient plainTransport;
+    WiFiSSLClient tlsTransport;
+    WsClient ws;
+    bool wasOpen = false;
 
     // FIFO command inbox: ws.poll() can dispatch several frames in one call (e.g.
     // after a reconnect), so a single slot would drop all but the last command.

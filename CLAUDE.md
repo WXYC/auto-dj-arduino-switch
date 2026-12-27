@@ -18,7 +18,7 @@ docs/                     Specifications and reference docs
 - **Board:** Arduino Giga R1 WiFi (Mbed OS GIGA board package)
 - **Architecture:** Pure-function state machine (connectivity + LED, no show lifecycle). `tick()` takes `Context` + `Inputs`, returns `TickResult` with updated context + actions. The `.ino` `loop()` is a thin I/O orchestrator.
 - **Config:** `config.h` (pin assignments, timing, orchestrator endpoints), `secrets.h` (WiFi password, `AUTO_DJ_KEY` -- gitignored)
-- **Libraries:** ArduinoWebsockets, ArduinoHttpClient, ArduinoJson v7+
+- **Libraries:** ArduinoHttpClient, ArduinoJson v7+. The WebSocket client is our own (`ws_protocol`, `ws_client`)
 
 ### Key files
 
@@ -28,7 +28,9 @@ docs/                     Specifications and reference docs
 | `relay_monitor.h/.cpp` | Debounced relay input |
 | `button_monitor.h/.cpp` | Debounced manual toggle button input (press-edge) |
 | `mgmt_protocol.h/.cpp` | **Pure** management-channel JSON: heartbeat/button_toggle/ack assembly, command/ack-result parse (desktop-tested) |
-| `mgmt_client.h/.cpp` | I/O wrapper: WebSocket (Ethernet) + HTTP poll (WiFi). Delegates all JSON to `mgmt_protocol`. **Not CI-compiled** (pulls in `ArduinoWebsockets.h`) |
+| `ws_protocol.h/.cpp` | **Pure** RFC 6455 client protocol: handshake, frame encoding, incremental frame decoding (desktop-tested) |
+| `ws_client.h/.cpp` | WebSocket connection over any Arduino `Client`: buffering, ping/pong, close, timeouts (desktop-tested with a fake `Client`) |
+| `mgmt_client.h/.cpp` | I/O wrapper: joins `ws_client` and `mgmt_protocol` to the board's WiFi, TLS and random number generator. **Not CI-compiled** (needs the board package) |
 | `wifi_manager.h/.cpp` | WiFi connection management |
 | `config.h` | All compile-time constants |
 
@@ -44,7 +46,7 @@ cd test/build && ctest --output-on-failure
 
 CI runs on every push/PR to `main` via `.github/workflows/test.yml`.
 
-When adding new pure logic, put it in `state_machine.h` or `mgmt_protocol.h` so it can be tested on desktop. I/O-performing code stays in the `.ino` and `mgmt_client`. **`mgmt_client.cpp` is deliberately excluded from the CMake build** (it `#include <ArduinoWebsockets.h>`, unavailable in CI); keep all assembly/parsing in `mgmt_protocol` so the WS library's absence costs no coverage, and never include `mgmt_client.h` from `state_machine.h` / `button_monitor.h`.
+When adding new pure logic, put it in `state_machine.h`, `mgmt_protocol.h` or `ws_protocol.h` so it can be tested on desktop. I/O-performing code stays in the `.ino` and `mgmt_client`. **`mgmt_client.cpp` is deliberately excluded from the CMake build** (it needs the board's WiFi and random number classes); keep message logic in `mgmt_protocol` and connection logic in `ws_client` so that costs little coverage, and never include `mgmt_client.h` from `state_machine.h` / `button_monitor.h`.
 
 ## Enclosure (`enclosure/`)
 
@@ -73,6 +75,8 @@ See [enclosure/README.md](enclosure/README.md) for full build/assembly instructi
 - The state machine is the core abstraction. Keep `tick()` pure -- no I/O, no global state, no `delay()`. This makes it fully testable on desktop.
 - Only WiFi is implemented. The state machine has an Ethernet transport, but the `.ino` always passes `ethernetLinkUp = false` ([#45](https://github.com/WXYC/auto-dj-arduino-switch/issues/45)).
 - The parameter inventory in [docs/remote-administration.md](docs/remote-administration.md) lists every constant in `config.h` and `secrets.h.example`. Update it when you add, change or remove one.
+- The WebSocket client is named `WsClient` because ArduinoHttpClient already defines `WebSocketClient`. `WS_IDLE_TIMEOUT_MS` must stay above the orchestrator's `WS_PING_INTERVAL_MS`.
+- On the Giga, `connected()` stays true after the server hangs up. Only a failed write or the idle timeout reveals it, so don't rely on `connected()` alone.
 - `secrets.h` is gitignored. Copy from `secrets.h.example`.
 - The Giga R1's WiFi reconnection blocks for ~36s (firmware limitation). The state machine cannot run during this window.
 - The enclosure's `output/` directory is gitignored. Regenerate with `make -C enclosure all`.

@@ -90,9 +90,21 @@ target_compile_definitions(mgmt_protocol PRIVATE
 )
 target_link_libraries(mgmt_protocol PUBLIC arduino_shim)
 
-# NOTE: mgmt_client.cpp is excluded -- it #include <ArduinoWebsockets.h>, which
-# is not available in CI. All message assembly/parsing lives in mgmt_protocol
-# (above) and is fully tested here; mgmt_client is thin socket plumbing only.
+# WebSocket client: pure protocol, plus the client that drives it over any
+# Arduino Client (a fake one here)
+add_library(ws_client STATIC
+    ${SKETCH_DIR}/ws_protocol.cpp
+    ${SKETCH_DIR}/ws_client.cpp
+)
+target_include_directories(ws_client PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/shim
+    ${SKETCH_DIR}
+)
+target_link_libraries(ws_client PUBLIC arduino_shim)
+
+# NOTE: mgmt_client.cpp is excluded -- it needs the board's WiFi classes and
+# random number generator. Message assembly/parsing (mgmt_protocol) and the
+# WebSocket client (ws_client) are tested above; mgmt_client only joins them.
 
 # ========== Tests ==========
 
@@ -115,8 +127,16 @@ target_compile_definitions(test_mgmt_protocol PRIVATE
     ARDUINOJSON_ENABLE_ARDUINO_STREAM=1
 )
 
+add_executable(test_ws_protocol test_ws_protocol.cpp)
+target_link_libraries(test_ws_protocol PRIVATE ws_client GTest::gtest_main)
+
+add_executable(test_ws_client test_ws_client.cpp)
+target_link_libraries(test_ws_client PRIVATE ws_client arduino_shim GTest::gtest_main)
+
 include(GoogleTest)
 gtest_discover_tests(test_state_machine)
 gtest_discover_tests(test_relay_monitor)
 gtest_discover_tests(test_button_monitor)
 gtest_discover_tests(test_mgmt_protocol)
+gtest_discover_tests(test_ws_protocol)
+gtest_discover_tests(test_ws_client)

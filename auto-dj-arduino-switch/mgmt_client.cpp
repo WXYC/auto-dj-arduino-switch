@@ -1,48 +1,77 @@
 #include "mgmt_client.h"
 #include <ArduinoHttpClient.h>
-#include <WiFi.h>
-#include <WiFiSSLClient.h>
+#include "config.h"
 
-using namespace websockets;
+extern "C" {
+#include "hal/trng_api.h"
+}
+
+/** Fill `out` from the board's hardware random number generator. */
+static bool hardwareRandom(uint8_t* out, size_t length) {
+    trng_t trng;
+    trng_init(&trng);
+    size_t filled = 0;
+    while (filled < length) {
+        size_t count = 0;
+        if (trng_get_bytes(&trng, out + filled, length - filled, &count) != 0 || count == 0) {
+            break;
+        }
+        filled += count;
+    }
+    trng_free(&trng);
+    return filled == length;
+}
 
 MgmtClient::MgmtClient(const char* host, int port, const char* wsPath, const char* hbPath,
                        const char* cmdPath, const char* authKey, bool useTls)
     : host(host), port(port), wsPath(wsPath), hbPath(hbPath), cmdPath(cmdPath),
-      authKey(authKey), useTls(useTls) {}
+      authKey(authKey), useTls(useTls),
+      ws(useTls ? static_cast<Client&>(tlsTransport) : static_cast<Client&>(plainTransport),
+         hardwareRandom, WS_RESPONSE_TIMEOUT_MS, WS_IDLE_TIMEOUT_MS) {}
 
 void MgmtClient::setUp() {
-    if (setUpDone) return;
-    // Register the auth header + callbacks ONCE. addHeader() appends to a vector
-    // that connect() does not clear, so calling it per-reconnect would leak RAM
-    // and inflate the upgrade request until the handshake eventually fails.
-    ws.addHeader("X-Auto-DJ-Key", authKey);
-    ws.onMessage([this](WebsocketsMessage msg) { onMessage(msg.data()); });
-    ws.onEvent([this](WebsocketsEvent event, String) {
-        if (event == WebsocketsEvent::ConnectionClosed) {
-            connected = false;
-        }
-    });
-    setUpDone = true;
+    ws.onText(
+        [](void* context, const char* text, size_t) {
+            static_cast<MgmtClient*>(context)->onMessage(text);
+        },
+        this);
 }
 
 bool MgmtClient::connectWs() {
-    setUp();  // idempotent guard in case the caller forgot
-    String scheme = useTls ? "wss://" : "ws://";
-    String url = scheme + String(host) + ":" + String(port) + String(wsPath);
-    connected = ws.connect(url);
-    return connected;
+    setUp();  // in case the caller forgot
+    if (useTls && caCertificate != nullptr) {
+        // Here rather than in setCaCertificate(): the TLS client looks up the
+        // network interface when first used, so WiFi must be running.
+        tlsTransport.setCACert(caCertificate);
+    }
+    WsRequest request = {host, (uint16_t)port, wsPath, "X-Auto-DJ-Key", authKey};
+    if (ws.begin(request)) {
+        while (ws.state() == WS_HANDSHAKE) {
+            ws.poll();
+            delay(1);
+        }
+    }
+    wasOpen = ws.isOpen();
+    if (!wasOpen) {
+        Serial.print("[WS] Not connected: ");
+        Serial.print(ws.reason());
+        Serial.print(", HTTP status ");
+        Serial.println(ws.httpStatus());
+    }
+    return wasOpen;
 }
 
 void MgmtClient::poll() {
-    if (connected) {
-        ws.poll();
+    ws.poll();
+    if (wasOpen && !ws.isOpen()) {
+        wasOpen = false;
+        Serial.print("[WS] Disconnected: ");
+        Serial.println(ws.reason());
     }
 }
 
 void MgmtClient::send(const String& payload) {
-    if (connected) {
-        ws.send(payload);
-    }
+    ws.sendText(payload.c_str(), payload.length());
 }
 
 void MgmtClient::onMessage(const String& raw) {

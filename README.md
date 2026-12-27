@@ -67,7 +67,7 @@ Install via Arduino Library Manager:
 | ArduinoHttpClient | latest | HTTP GET/POST requests |
 | ArduinoJson | v7+ | JSON parsing with filter documents |
 
-The WiFi and WiFiSSLClient libraries are built into the Arduino Mbed OS GIGA board package.
+The WiFi and WiFiSSLClient libraries are built into the Arduino Mbed OS GIGA board package. The WebSocket client is part of this repository (`ws_protocol` and `ws_client`), because the ArduinoWebsockets library does not support this board. Remove that library if you installed it for an earlier version.
 
 ## Setup
 
@@ -114,7 +114,7 @@ See [docs/remote-administration.md](docs/remote-administration.md) for every par
 
 ## Serial Monitor
 
-The sketch logs the board's MAC address, WiFi connection progress, its IP address, and state transitions to Serial at 115200 baud. It does not log relay changes, button presses, or messages to and from the orchestrator. Connect via Arduino IDE Serial Monitor for debugging.
+The sketch logs the board's MAC address, WiFi connection progress, its IP address, why the orchestrator connection failed or dropped, and state transitions to Serial at 115200 baud. For example, `HTTP status 401` means the orchestrator rejected `AUTO_DJ_KEY`. It does not log relay changes, button presses, or messages to and from the orchestrator. Connect via Arduino IDE Serial Monitor for debugging.
 
 ## Maintenance
 
@@ -132,7 +132,7 @@ To rotate the key, update both:
 
 Sketch modules are tested on desktop using GoogleTest with an Arduino shim layer. No Arduino hardware or SDK required. The shim provides `String`, `Print`, `Stream`, `Client`, GPIO stubs, and controllable `millis()`. The real ArduinoJson library is compiled against the shim via CMake FetchContent.
 
-**49 tests** cover:
+**133 tests** cover:
 
 | Module | Technique |
 |--------|-----------|
@@ -140,8 +140,10 @@ Sketch modules are tested on desktop using GoogleTest with an Arduino shim layer
 | `button_monitor.h` | Parameterized `update(millis, reading)` debounce (press-edge), bypasses GPIO |
 | `relay_monitor.h` | Parameterized `update(millis, reading)` debounce, bypasses GPIO |
 | `mgmt_protocol.h` | Pure ArduinoJson assembly (heartbeat/button_toggle/ack) + parsing (command, ack-result) |
+| `ws_protocol.h` | RFC 6455 handshake, framing and protocol violations, using the RFC's published examples |
+| `ws_client.h` | Connection handling over a fake `Client`: partial reads and writes, timeouts, ping, close |
 
-`mgmt_client.cpp` (the WebSocket / HTTP-fallback I/O) is excluded from the desktop build — it `#include <ArduinoWebsockets.h>`, which is not available in CI — so all assembly/parsing lives in the pure `mgmt_protocol` module above.
+`mgmt_client.cpp` is excluded from the desktop build because it needs the board's WiFi classes and random number generator. It only joins the tested modules above to the board, and holds the unused HTTP fallback.
 
 ```bash
 cmake -B test/build test/
