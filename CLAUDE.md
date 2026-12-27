@@ -71,6 +71,8 @@ See [enclosure/README.md](enclosure/README.md) for full build/assembly instructi
 ## Development Notes
 
 - The state machine is the core abstraction. Keep `tick()` pure -- no I/O, no global state, no `delay()`. This makes it fully testable on desktop.
+- Only WiFi is implemented. The state machine has an Ethernet transport, but the `.ino` always passes `ethernetLinkUp = false` ([#45](https://github.com/WXYC/auto-dj-arduino-switch/issues/45)).
+- The parameter inventory in [docs/remote-administration.md](docs/remote-administration.md) lists every constant in `config.h` and `secrets.h.example`. Update it when you add, change or remove one.
 - `secrets.h` is gitignored. Copy from `secrets.h.example`.
 - The Giga R1's WiFi reconnection blocks for ~36s (firmware limitation). The state machine cannot run during this window.
 - The enclosure's `output/` directory is gitignored. Regenerate with `make -C enclosure all`.
