@@ -28,8 +28,7 @@
 
 typedef uint8_t byte;
 
-#define min(a, b) ((a) < (b) ? (a) : (b))
-#define max(a, b) ((a) > (b) ? (a) : (b))
+// No min() or max(): as macros they break standard headers included later.
 
 // ========== Character helpers ==========
 

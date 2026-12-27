@@ -8,7 +8,6 @@
 #include <deque>
 #include <string>
 #include <vector>
-// After the standard headers: the shim defines min and max as macros.
 #include <Arduino.h>
 #include <Client.h>
 
