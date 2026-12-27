@@ -208,6 +208,72 @@ TEST(StateMachine, AckResultActiveDrivesLed) {
     EXPECT_EQ(r.setLed, 1);
 }
 
+// The orchestrator resends unacknowledged commands as soon as the channel opens,
+// so one can arrive before the state machine has reached CONNECTED. It is not
+// sent again on this connection, so every state must handle and ack it.
+class MessageWhileChannelUp : public ::testing::TestWithParam<State> {
+protected:
+    Context ctx = connectedCtx();
+    Inputs in = connectedInputs();
+    void SetUp() override { ctx.state = GetParam(); }
+};
+
+TEST_P(MessageWhileChannelUp, CommandIsAppliedAndAcked) {
+    in.gotCommand = true;
+    in.commandAction = CMD_RESUME;
+    TickResult r = tick(ctx, in);
+    EXPECT_TRUE(r.sendAck);
+    EXPECT_EQ(r.ackStatus, ACK_OK);
+    EXPECT_TRUE(r.context.orchestratorActive);
+    EXPECT_EQ(r.setLed, 1);
+}
+
+TEST_P(MessageWhileChannelUp, PingSendsAndRecordsAHeartbeat) {
+    in.gotCommand = true;
+    in.commandAction = CMD_PING;
+    in.currentMillis = 5000;
+    TickResult r = tick(ctx, in);
+    EXPECT_TRUE(r.sendAck);
+    EXPECT_TRUE(r.sendHeartbeat);
+    EXPECT_EQ(r.context.lastHeartbeatMs, 5000u);
+}
+
+TEST_P(MessageWhileChannelUp, CommandIsHandledEvenIfTheLinkReadsDown) {
+    in.ethernetLinkUp = false;
+    in.gotCommand = true;
+    in.commandAction = CMD_RESUME;
+    TickResult r = tick(ctx, in);
+    EXPECT_TRUE(r.sendAck);
+    EXPECT_TRUE(r.context.orchestratorActive);
+}
+
+INSTANTIATE_TEST_SUITE_P(States, MessageWhileChannelUp,
+                         ::testing::Values(BOOTING, CONNECTING, CONNECTED, ERROR_STATE),
+                         [](const ::testing::TestParamInfo<State>& info) { return stateName(info.param); });
+
+// No ack can be sent, so the orchestrator still has the command and resends it.
+TEST(StateMachine, CommandTakenAsTheChannelDropsIsLeftForTheResend) {
+    Inputs in = connectedInputs();
+    in.channelUp = false;
+    in.gotCommand = true;
+    in.commandAction = CMD_RESTART;
+    TickResult r = tick(connectedCtx(), in);
+    EXPECT_EQ(r.context.state, CONNECTING);
+    EXPECT_FALSE(r.sendAck);
+    EXPECT_FALSE(r.doRestart);
+}
+
+// Unlike a command, the reply to a button press is never resent.
+TEST(StateMachine, ActiveResultTakenAsTheChannelDropsIsKept) {
+    Inputs in = connectedInputs();
+    in.channelUp = false;
+    in.gotActiveResult = true;
+    in.activeResult = true;
+    TickResult r = tick(connectedCtx(), in);
+    EXPECT_EQ(r.context.state, CONNECTING);
+    EXPECT_TRUE(r.context.orchestratorActive);
+}
+
 TEST(StateMachine, HeartbeatIntervalElapsedTriggersHeartbeat) {
     Context ctx = connectedCtx(); // lastHeartbeatMs = 1000
     Inputs in = connectedInputs();

@@ -77,6 +77,8 @@ See [enclosure/README.md](enclosure/README.md) for full build/assembly instructi
 - The parameter inventory in [docs/remote-administration.md](docs/remote-administration.md) lists every constant in `config.h` and `secrets.h.example`. Update it when you add, change or remove one.
 - The WebSocket client is named `WsClient` because ArduinoHttpClient already defines `WebSocketClient`. `WS_IDLE_TIMEOUT_MS` must stay above the orchestrator's `WS_PING_INTERVAL_MS`.
 - On the Giga, `connected()` stays true after the server hangs up. Only a failed write or the idle timeout reveals it, so don't rely on `connected()` alone.
+- `MgmtClient::connectWs()` can block without a limit when TLS is on, because the board package's `connect()` retries a stalled TLS handshake forever. `WS_RESPONSE_TIMEOUT_MS` starts only after that call returns.
+- `tick()` handles orchestrator commands in every state, not only `CONNECTED`, because pending commands arrive together with the connection.
 - `secrets.h` is gitignored. Copy from `secrets.h.example`.
 - The Giga R1's WiFi reconnection blocks for ~36s (firmware limitation). The state machine cannot run during this window.
 - The enclosure's `output/` directory is gitignored. Regenerate with `make -C enclosure all`.

@@ -59,7 +59,7 @@ The board talks only to the [auto-dj-orchestrator](https://github.com/WXYC/auto-
 | `MAX_RETRIES` | `3` | Failed checks in `CONNECTING` before `ERROR_STATE` |
 | `RETRY_BACKOFF_MS` | `2000` (2s) | Base delay for retry backoff |
 
-`WS_IDLE_TIMEOUT_MS` must stay above the orchestrator's ping interval (`WS_PING_INTERVAL_MS`, 15 seconds by default). The default allows three missed pings.
+`WS_IDLE_TIMEOUT_MS` must stay above the orchestrator's ping interval (`WS_PING_INTERVAL_MS`, 15 seconds by default). The default allows three missed pings. `WS_RESPONSE_TIMEOUT_MS` does not cover making the network connection itself, which with TLS on can block without a limit.
 
 The backoff grows linearly: `RETRY_BACKOFF_MS` times the retry count in `CONNECTING`, and a flat `RETRY_BACKOFF_MS` in `ERROR_STATE` while WiFi is down.
 
@@ -105,7 +105,7 @@ These values are not in `config.h`. They are written directly into the source an
 
 ## Remote Commands
 
-The board accepts these commands from the orchestrator over the management channel while it is in `CONNECTED`, and acknowledges each one. None of them changes a parameter above. The orchestrator [has not been deployed yet](https://github.com/WXYC/auto-dj-orchestrator/issues/26).
+The board accepts these commands from the orchestrator whenever the management channel is up, and acknowledges each one. None of them changes a parameter above. The orchestrator [has not been deployed yet](https://github.com/WXYC/auto-dj-orchestrator/issues/26).
 
 | Command | Effect on the board |
 |---------|---------------------|

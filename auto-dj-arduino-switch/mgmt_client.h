@@ -30,8 +30,11 @@ public:
 
     /**
      * Open the WebSocket. Returns true on success. Safe to call repeatedly.
-     * Blocks while the transport connects, then for about
-     * WS_RESPONSE_TIMEOUT_MS for the upgrade response.
+     *
+     * Blocks while the transport connects, then for about WS_RESPONSE_TIMEOUT_MS
+     * for the upgrade response. The first part has no limit of ours: with TLS on,
+     * the board package can retry a stalled TLS handshake forever, which hangs
+     * loop().
      */
     bool connectWs();
 

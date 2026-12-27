@@ -8,6 +8,43 @@ static int ledFor(const Context& ctx) {
     return ctx.relayAutoDJActive ? 1 : 0;
 }
 
+// Messages from the orchestrator are handled in every state: they can arrive
+// with the connection itself, before the state machine reaches CONNECTED.
+static void handleMessages(const Inputs& in, TickResult& r) {
+    // Without a channel there is no way to ack. The orchestrator then keeps the
+    // command and resends it on the next connection, so leave it until then.
+    if (in.gotCommand && in.channelUp) {
+        r.sendAck = true;
+        switch (in.commandAction) {
+            case CMD_PAUSE:
+                r.context.orchestratorActive = false;
+                break;
+            case CMD_RESUME:
+                r.context.orchestratorActive = true;
+                break;
+            case CMD_PING:
+                r.sendHeartbeat = true;
+                break;
+            case CMD_RESTART:
+                r.doRestart = true;
+                break;
+            case CMD_SET_CONFIG:
+            case CMD_END_SHOW:
+                // Acked; no reporter-side effect.
+                break;
+            default:
+                r.ackStatus = ACK_UNKNOWN_COMMAND;
+                break;
+        }
+    }
+
+    // The orchestrator's reported active flag drives the LED. It is never resent,
+    // so keep it even if the channel has just dropped.
+    if (in.gotActiveResult) {
+        r.context.orchestratorActive = in.activeResult;
+    }
+}
+
 TickResult tick(const Context& ctx, const Inputs& in) {
     TickResult r;
     r.context = ctx;
@@ -22,6 +59,7 @@ TickResult tick(const Context& ctx, const Inputs& in) {
     // Always fold in the latest relay level and channel state.
     r.context.relayAutoDJActive = in.relayAutoDJActive;
     r.context.channelUp = in.channelUp;
+    handleMessages(in, r);
 
     switch (ctx.state) {
         case BOOTING:
@@ -73,43 +111,9 @@ TickResult tick(const Context& ctx, const Inputs& in) {
                 r.sendButtonToggle = true;
             }
 
-            // Inbound commands.
-            if (in.gotCommand) {
-                r.sendAck = true;
-                switch (in.commandAction) {
-                    case CMD_PAUSE:
-                        r.context.orchestratorActive = false;
-                        break;
-                    case CMD_RESUME:
-                        r.context.orchestratorActive = true;
-                        break;
-                    case CMD_PING:
-                        r.sendHeartbeat = true;
-                        break;
-                    case CMD_RESTART:
-                        r.doRestart = true;
-                        break;
-                    case CMD_SET_CONFIG:
-                    case CMD_END_SHOW:
-                        // Acked; no reporter-side effect.
-                        break;
-                    default:
-                        r.ackStatus = ACK_UNKNOWN_COMMAND;
-                        break;
-                }
-            }
-
-            // The orchestrator's reported active flag drives the LED.
-            if (in.gotActiveResult) {
-                r.context.orchestratorActive = in.activeResult;
-            }
-
             // Periodic heartbeat.
             if (in.currentMillis - ctx.lastHeartbeatMs >= in.heartbeatIntervalMs) {
                 r.sendHeartbeat = true;
-            }
-            if (r.sendHeartbeat) {
-                r.context.lastHeartbeatMs = in.currentMillis;
             }
             break;
         }
@@ -124,6 +128,9 @@ TickResult tick(const Context& ctx, const Inputs& in) {
             break;
     }
 
+    if (r.sendHeartbeat) {
+        r.context.lastHeartbeatMs = in.currentMillis;
+    }
     r.setLed = ledFor(r.context);
     return r;
 }
