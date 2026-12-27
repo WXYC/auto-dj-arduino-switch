@@ -132,7 +132,7 @@ To rotate the key, update both:
 
 Sketch modules are tested on desktop using GoogleTest with an Arduino shim layer. No Arduino hardware or SDK required. The shim provides `String`, `Print`, `Stream`, `Client`, GPIO stubs, and controllable `millis()`. The real ArduinoJson library is compiled against the shim via CMake FetchContent.
 
-**133 tests** cover:
+**147 tests** cover:
 
 | Module | Technique |
 |--------|-----------|
@@ -166,6 +166,7 @@ Tests run automatically on push and PR via GitHub Actions (`.github/workflows/te
 ## Known Limitations
 
 - **WiFi reconnection blocks for ~36 seconds** (known Giga R1 firmware limitation). During this time, the state machine is frozen.
+- **A stalled TLS handshake can hang the board** once TLS is turned on. The board package retries it without a limit, and the state machine is frozen meanwhile.
 - **Inputs are not queued while disconnected.** A button press made while the board is not in `CONNECTED` does not send a toggle, so press it again once the board reconnects. The board reports the current relay position in its first periodic heartbeat after reconnecting.
 - **No watchdog timer** yet. Long-running reliability depends on the Giga R1's stability. A hardware watchdog could be added for 24/7 operation.
 - **No clock:** The board has no time source. The `timestamp` in a `button_toggle` message comes from `WiFi.getTime()`, which [always returns 0](https://github.com/arduino/ArduinoCore-mbed/blob/4.5.0/libraries/WiFi/src/WiFi.cpp) in the Giga board package. The orchestrator uses it only to label its reply, so toggling does not depend on it.

@@ -37,8 +37,9 @@ public:
 
     /**
      * Drop any current connection, connect the transport and send the upgrade
-     * request. Blocks only for as long as the transport's own connect(). Returns
-     * false if that failed; otherwise call poll() until isOpen().
+     * request. Blocks for as long as the transport's own connect() does, which
+     * none of the timeouts here can interrupt. Returns false if that failed;
+     * otherwise call poll() until isOpen().
      */
     bool begin(const WsRequest& request);
 

@@ -830,7 +830,7 @@ The firmware has its own RFC 6455 client, because `ArduinoWebsockets` does not s
 - **Receiving:** joins fragments and accepts control frames between them. Messages are limited to 2,048 bytes.
 - **Protocol violations:** close the connection with status 1002, 1003 for binary messages, 1007 for invalid UTF-8, or 1009 for messages that are too long.
 - **Reconnecting:** unsent output is discarded when a connection ends, so a button press is never sent twice. A press that was lost this way must be repeated by the operator.
-- **TLS:** connects by hostname with certificate checking on. `MgmtClient::setCaCertificate()` supplies a CA certificate; without one, the certificates stored on the board are used. The Giga board package does not check certificate expiry dates. TLS has not been tried on a board yet ([#43](https://github.com/WXYC/auto-dj-arduino-switch/issues/43)).
+- **TLS:** connects by hostname with certificate checking on. `MgmtClient::setCaCertificate()` supplies a CA certificate; without one, the certificates stored on the board are used. The Giga board package does not check certificate expiry dates. A TLS handshake that stalls can block `loop()` indefinitely, because the board package retries it without a limit. TLS has not been tried on a board yet ([#43](https://github.com/WXYC/auto-dj-arduino-switch/issues/43)).
 
 ### 3.7 HTTP Fallback: Management Polling (WiFi)
 
