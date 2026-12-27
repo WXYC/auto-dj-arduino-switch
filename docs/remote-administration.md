@@ -53,13 +53,13 @@ The board talks only to the [auto-dj-orchestrator](https://github.com/WXYC/auto-
 | Parameter | Current value | Purpose |
 |-----------|--------------|---------|
 | `WS_HEARTBEAT_MS` | `30000` (30s) | Interval between periodic heartbeats |
-| `WS_RESPONSE_TIMEOUT_MS` | `3000` (3s) | Longest wait for the WebSocket upgrade response, a close reply, or a blocked write |
+| `WS_RESPONSE_TIMEOUT_MS` | `3000` (3s) | Longest wait for the WebSocket upgrade response or a blocked write |
 | `WS_IDLE_TIMEOUT_MS` | `45000` (45s) | Silence from the orchestrator before the connection is dropped |
 | `WIFI_RETRY_INTERVAL_MS` | `5000` (5s) | Minimum delay between WiFi reconnects, and between WebSocket reconnects |
 | `MAX_RETRIES` | `3` | Failed checks in `CONNECTING` before `ERROR_STATE` |
 | `RETRY_BACKOFF_MS` | `2000` (2s) | Base delay for retry backoff |
 
-`WS_IDLE_TIMEOUT_MS` must stay above the orchestrator's ping interval (`WS_PING_INTERVAL_MS`, 15 seconds by default). The default allows three missed pings. `WS_RESPONSE_TIMEOUT_MS` does not cover making the network connection itself, which with TLS on can block without a limit.
+`WS_IDLE_TIMEOUT_MS` must stay above the orchestrator's ping interval. See [Keepalive Strategy](networking-spec.md#365-keepalive-strategy).
 
 The backoff grows linearly: `RETRY_BACKOFF_MS` times the retry count in `CONNECTING`, and a flat `RETRY_BACKOFF_MS` in `ERROR_STATE` while WiFi is down.
 

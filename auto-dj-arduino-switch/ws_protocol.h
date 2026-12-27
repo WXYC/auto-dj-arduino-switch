@@ -16,8 +16,8 @@ static const size_t WS_MAX_MESSAGE = 2048;
 static const size_t WS_MAX_RESPONSE_HEAD = 2048;
 /** Control frame payload limit set by RFC 6455 section 5.5. */
 static const size_t WS_MAX_CONTROL_PAYLOAD = 125;
-/** Largest header a client frame can have: 2 bytes, a 64-bit length and a mask. */
-static const size_t WS_MAX_FRAME_HEADER = 14;
+/** Largest header a client frame can have: 2 bytes, a 16-bit length and a mask. */
+static const size_t WS_MAX_FRAME_HEADER = 8;
 
 static const size_t WS_NONCE_SIZE = 16;
 static const size_t WS_MASK_SIZE = 4;
@@ -71,7 +71,6 @@ enum WsOpcode {
 };
 
 enum WsCloseCode {
-    WS_CLOSE_NORMAL = 1000,
     WS_CLOSE_PROTOCOL_ERROR = 1002,
     WS_CLOSE_UNSUPPORTED_DATA = 1003,
     WS_CLOSE_NO_STATUS = 1005,  // never sent: the peer's close had no code
@@ -81,7 +80,7 @@ enum WsCloseCode {
 
 /**
  * Write one unfragmented, masked client frame into `out`. Returns its length, or
- * 0 if it does not fit. `mask` must be freshly random for every frame.
+ * 0 if it does not fit or is over 65,535 bytes. `mask` must be freshly random for every frame.
  */
 size_t wsEncodeFrame(WsOpcode opcode, const uint8_t* payload, size_t length,
                      const uint8_t mask[WS_MASK_SIZE], uint8_t* out, size_t capacity);
@@ -114,8 +113,10 @@ public:
     WsEvent push(uint8_t byte);
 
     /** Payload of the last event, always NUL-terminated. */
-    const char* payload() const { return reinterpret_cast<const char*>(eventPayload); }
-    size_t payloadLength() const { return eventLength; }
+    const char* payload() const {
+        return reinterpret_cast<const char*>(isControl() ? control : message);
+    }
+    size_t payloadLength() const { return isControl() ? controlLength : messageLength; }
 
     /** Status to close with (after ERROR) or the server's status (after CLOSE). */
     uint16_t closeCode() const { return code; }
@@ -132,9 +133,8 @@ private:
     Step step;
     bool fin;
     uint8_t opcode;
-    uint8_t lengthBytes;      // size of the extended length field: 2 or 8
-    uint8_t lengthBytesLeft;
-    uint64_t frameLeft;       // payload bytes still to come in this frame
+    uint8_t lengthBytesLeft;  // bytes still to come of a 16-bit length
+    size_t frameLeft;         // payload bytes still to come in this frame
 
     bool inMessage;           // between a first fragment and its last
     uint8_t message[WS_MAX_MESSAGE + 1];
@@ -142,8 +142,6 @@ private:
     uint8_t control[WS_MAX_CONTROL_PAYLOAD + 1];
     size_t controlLength;
 
-    const uint8_t* eventPayload;
-    size_t eventLength;
     uint16_t code;
 };
 

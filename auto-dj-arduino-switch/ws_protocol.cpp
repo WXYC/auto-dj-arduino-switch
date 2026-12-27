@@ -1,6 +1,7 @@
 #include "ws_protocol.h"
 #include <stdio.h>
 #include <string.h>
+#include <strings.h>
 
 // ========== SHA-1 and base64 ==========
 
@@ -159,24 +160,12 @@ static Span trimmed(const char* start, const char* end) {
     return span;
 }
 
-static char lower(char c) {
-    return c >= 'A' && c <= 'Z' ? (char)(c - 'A' + 'a') : c;
-}
-
-/** Case-insensitive comparison with a lower-case word. */
+/** Case-insensitive comparison with a word. */
 static bool isWord(Span span, const char* word) {
-    if (span.length != strlen(word)) {
-        return false;
-    }
-    for (size_t i = 0; i < span.length; i++) {
-        if (lower(span.start[i]) != word[i]) {
-            return false;
-        }
-    }
-    return true;
+    return span.length == strlen(word) && strncasecmp(span.start, word, span.length) == 0;
 }
 
-/** Whether a comma-separated header value contains a lower-case word. */
+/** Whether a comma-separated header value contains a word, in any case. */
 static bool listContains(Span list, const char* word) {
     const char* end = list.start + list.length;
     const char* item = list.start;
@@ -233,15 +222,16 @@ bool wsResponseAccepts(const char* head, const char* expectedAccept) {
 
 size_t wsEncodeFrame(WsOpcode opcode, const uint8_t* payload, size_t length,
                      const uint8_t mask[WS_MASK_SIZE], uint8_t* out, size_t capacity) {
-    int lengthBytes = length <= 125 ? 0 : length <= 0xffff ? 2 : 8;
-    size_t header = 2 + (size_t)lengthBytes + WS_MASK_SIZE;
-    if (capacity < header || capacity - header < length) {
+    bool longLength = length > 125;
+    size_t header = 2 + (longLength ? 2 : 0) + WS_MASK_SIZE;
+    if (length > 0xffff || capacity < header || capacity - header < length) {
         return 0;
     }
     *out++ = (uint8_t)(0x80 | opcode);
-    *out++ = (uint8_t)(0x80 | (lengthBytes == 0 ? length : lengthBytes == 2 ? 126 : 127));
-    for (int i = lengthBytes - 1; i >= 0; i--) {
-        *out++ = (uint8_t)((uint64_t)length >> (8 * i));
+    *out++ = (uint8_t)(0x80 | (longLength ? 126 : length));
+    if (longLength) {
+        *out++ = (uint8_t)(length >> 8);
+        *out++ = (uint8_t)length;
     }
     memcpy(out, mask, WS_MASK_SIZE);
     out += WS_MASK_SIZE;
@@ -301,15 +291,12 @@ void WsDecoder::reset() {
     step = STEP_OPCODE;
     fin = false;
     opcode = 0;
-    lengthBytes = 0;
     lengthBytesLeft = 0;
     frameLeft = 0;
     inMessage = false;
     messageLength = 0;
     controlLength = 0;
     message[0] = 0;
-    eventPayload = message;
-    eventLength = 0;
     code = 0;
 }
 
@@ -365,8 +352,10 @@ WsEvent WsDecoder::push(uint8_t byte) {
                 frameLeft = length;
                 return startPayload();
             }
-            lengthBytes = length == 126 ? 2 : 8;
-            lengthBytesLeft = lengthBytes;
+            if (length == 127) {
+                return fail(WS_CLOSE_TOO_BIG);  // a 64-bit length is always over the limit
+            }
+            lengthBytesLeft = 2;
             frameLeft = 0;
             step = STEP_LONG_LENGTH;
             return WS_EVENT_NONE;
@@ -377,8 +366,7 @@ WsEvent WsDecoder::push(uint8_t byte) {
             if (--lengthBytesLeft > 0) {
                 return WS_EVENT_NONE;
             }
-            // The shortest form is mandatory, and the top bit must be clear.
-            if (frameLeft <= (lengthBytes == 2 ? 125u : 0xffffu) || (frameLeft >> 63) != 0) {
+            if (frameLeft <= 125) {  // the shortest form is mandatory
                 return fail(WS_CLOSE_PROTOCOL_ERROR);
             }
             return startPayload();
@@ -409,8 +397,6 @@ WsEvent WsDecoder::finishFrame() {
     step = STEP_OPCODE;
     if (isControl()) {
         control[controlLength] = 0;
-        eventPayload = control;
-        eventLength = controlLength;
         if (opcode == WS_OP_CLOSE) {
             return finishClose();
         }
@@ -424,8 +410,6 @@ WsEvent WsDecoder::finishFrame() {
         return fail(WS_CLOSE_INVALID_TEXT);
     }
     message[messageLength] = 0;
-    eventPayload = message;
-    eventLength = messageLength;
     return WS_EVENT_TEXT;
 }
 

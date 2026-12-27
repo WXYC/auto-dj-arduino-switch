@@ -5,7 +5,7 @@ WsClient::WsClient(Client& transport, WsRandomSource random, unsigned long respo
                    unsigned long idleTimeoutMs)
     : transport(transport), random(random), responseTimeoutMs(responseTimeoutMs),
       idleTimeoutMs(idleTimeoutMs), textHandler(nullptr), textContext(nullptr),
-      current(WS_CLOSED), lastReason("not connected"), lastHttpStatus(0), stateSinceMs(0),
+      current(WS_CLOSED), lastReason("not connected"), lastHttpStatus(0), handshakeSinceMs(0),
       lastReceivedMs(0), headLength(0), outboxLength(0), retryLength(0),
       blockedSinceMs(0) {
     expectedAccept[0] = '\0';
@@ -43,7 +43,7 @@ bool WsClient::begin(const WsRequest& request) {
     }
     outboxLength = length;
     current = WS_HANDSHAKE;
-    stateSinceMs = millis();
+    handshakeSinceMs = millis();
     flushOutbox();
     return true;
 }
@@ -96,7 +96,6 @@ void WsClient::receiveHandshakeByte(uint8_t byte) {
         return;
     }
     current = WS_OPEN;
-    stateSinceMs = millis();
     lastReason = "open";
 }
 
@@ -106,27 +105,22 @@ void WsClient::receiveFrameByte(uint8_t byte) {
         case WS_EVENT_PONG:
             break;
         case WS_EVENT_TEXT:
-            if (current == WS_OPEN && textHandler != nullptr) {
+            if (textHandler != nullptr) {
                 textHandler(textContext, decoder.payload(), decoder.payloadLength());
             }
             break;
         case WS_EVENT_PING:
-            if (current == WS_OPEN &&
-                !sendFrame(WS_OP_PONG, reinterpret_cast<const uint8_t*>(decoder.payload()),
+            if (!sendFrame(WS_OP_PONG, reinterpret_cast<const uint8_t*>(decoder.payload()),
                            decoder.payloadLength())) {
                 drop("cannot answer a ping");
             }
             break;
         case WS_EVENT_CLOSE:
-            if (current == WS_OPEN) {
-                sendClose(decoder.closeCode());
-            }
+            sendClose(decoder.closeCode());
             drop("closed");
             break;
         case WS_EVENT_ERROR:
-            if (current == WS_OPEN) {
-                sendClose(decoder.closeCode());
-            }
+            sendClose(decoder.closeCode());
             drop("protocol error");
             break;
     }
@@ -137,22 +131,9 @@ bool WsClient::sendText(const char* text, size_t length) {
            sendFrame(WS_OP_TEXT, reinterpret_cast<const uint8_t*>(text), length);
 }
 
-void WsClient::close() {
-    if (current != WS_OPEN) {
-        drop("closed");
-        return;
-    }
-    if (!sendClose(WS_CLOSE_NORMAL)) {
-        drop("closed");
-        return;
-    }
-    current = WS_CLOSING;
-    stateSinceMs = millis();
-}
-
-bool WsClient::sendClose(uint16_t code) {
+void WsClient::sendClose(uint16_t code) {
     uint8_t payload[2] = {(uint8_t)(code >> 8), (uint8_t)code};
-    return sendFrame(WS_OP_CLOSE, payload, code == WS_CLOSE_NO_STATUS ? 0 : sizeof(payload));
+    sendFrame(WS_OP_CLOSE, payload, code == WS_CLOSE_NO_STATUS ? 0 : sizeof(payload));
 }
 
 bool WsClient::sendFrame(WsOpcode opcode, const uint8_t* payload, size_t length) {
@@ -191,15 +172,10 @@ void WsClient::flushOutbox() {
 
 void WsClient::checkTimeouts() {
     unsigned long now = millis();
-    if (current == WS_CLOSED) {
-        return;
-    }
     if (retryLength > 0 && now - blockedSinceMs >= responseTimeoutMs) {
         drop("cannot send");
-    } else if (current == WS_HANDSHAKE && now - stateSinceMs >= responseTimeoutMs) {
+    } else if (current == WS_HANDSHAKE && now - handshakeSinceMs >= responseTimeoutMs) {
         drop("upgrade timed out");
-    } else if (current == WS_CLOSING && now - stateSinceMs >= responseTimeoutMs) {
-        drop("closed");
     } else if (current == WS_OPEN && now - lastReceivedMs >= idleTimeoutMs) {
         drop("server went silent");
     }

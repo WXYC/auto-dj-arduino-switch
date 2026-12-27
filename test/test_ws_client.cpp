@@ -1,10 +1,9 @@
 #include <gtest/gtest.h>
-#include <deque>
 #include <string>
 #include <vector>
 // After the standard headers: the shim defines min and max as macros.
 #include <Arduino.h>
-#include <Client.h>
+#include "fake_client.h"
 #include "test_helpers.h"
 #include "ws_client.h"
 
@@ -12,69 +11,6 @@ namespace {
 
 const unsigned long RESPONSE_TIMEOUT = 3000;
 const unsigned long IDLE_TIMEOUT = 45000;
-
-/** A network connection the test plays the server's side of. */
-class FakeSocket : public Client {
-public:
-    std::string host;
-    uint16_t port = 0;
-    int connects = 0;
-    bool refuse = false;
-    bool up = false;
-    std::deque<uint8_t> inbound;
-    std::string written;
-    /** Bytes accepted by each successive write; unlimited once it is empty. */
-    std::deque<size_t> writeLimits;
-    std::vector<size_t> writeSizes;
-
-    void serve(const std::string& bytes) { inbound.insert(inbound.end(), bytes.begin(), bytes.end()); }
-
-    int connect(IPAddress, uint16_t) override { return 0; }
-    int connect(const char* h, uint16_t p) override {
-        connects++;
-        host = h;
-        port = p;
-        up = !refuse;
-        return up ? 1 : 0;
-    }
-    size_t write(uint8_t b) override { return write(&b, 1); }
-    size_t write(const uint8_t* buf, size_t size) override {
-        writeSizes.push_back(size);
-        size_t accepted = size;
-        if (!writeLimits.empty()) {
-            if (writeLimits.front() < accepted) {
-                accepted = writeLimits.front();
-            }
-            writeLimits.pop_front();
-        }
-        written.append(reinterpret_cast<const char*>(buf), accepted);
-        return accepted;
-    }
-    int available() override { return static_cast<int>(inbound.size()); }
-    int read() override {
-        if (inbound.empty()) {
-            return -1;
-        }
-        int b = inbound.front();
-        inbound.pop_front();
-        return b;
-    }
-    int read(uint8_t* buf, size_t size) override {
-        size_t n = 0;
-        while (n < size && !inbound.empty()) {
-            buf[n++] = static_cast<uint8_t>(read());
-        }
-        return n > 0 ? static_cast<int>(n) : -1;  // what the Giga's client returns when empty
-    }
-    int peek() override { return inbound.empty() ? -1 : inbound.front(); }
-    void flush() override {}
-    void stop() override {
-        up = false;
-        inbound.clear();
-    }
-    uint8_t connected() override { return up || !inbound.empty(); }
-    operator bool() override { return up; }
-};
 
 bool randomWorks;
 uint8_t randomNext;
@@ -94,7 +30,7 @@ struct Frame {
 
 class WsClientTest : public ::testing::Test {
 protected:
-    FakeSocket socket;
+    FakeClient socket;
     WsClient client{socket, testRandom, RESPONSE_TIMEOUT, IDLE_TIMEOUT};
     std::vector<std::string> messages;
     WsRequest request = {"orchestrator.example", 8090, "/ws", "X-Auto-DJ-Key", "test-key"};
@@ -388,28 +324,6 @@ TEST_F(WsClientTest, AnswersTheServersClose) {
     ASSERT_EQ(sent().size(), 1u);
     EXPECT_EQ(sent()[0].opcode, WS_OP_CLOSE);
     EXPECT_EQ(sent()[0].payload, "\x03\xe9");
-    EXPECT_FALSE(socket.up);
-}
-
-TEST_F(WsClientTest, WaitsForTheServersHalfOfAClose) {
-    open();
-    client.close();
-    EXPECT_EQ(client.state(), WS_CLOSING);
-    EXPECT_FALSE(send("late"));
-    socket.serve(serverText("ignored") + std::string("\x88\x02\x03\xe8", 4));
-    client.poll();
-    EXPECT_EQ(client.state(), WS_CLOSED);
-    EXPECT_TRUE(messages.empty());
-    ASSERT_EQ(sent().size(), 1u);  // the close is not answered with a second one
-    EXPECT_EQ(sent()[0].payload, "\x03\xe8");
-}
-
-TEST_F(WsClientTest, StopsWaitingForACloseThatNeverComes) {
-    open();
-    client.close();
-    advanceMillis(RESPONSE_TIMEOUT);
-    client.poll();
-    EXPECT_EQ(client.state(), WS_CLOSED);
     EXPECT_FALSE(socket.up);
 }
 

@@ -18,9 +18,6 @@ public:
     MgmtClient(const char* host, int port, const char* wsPath, const char* hbPath,
                const char* cmdPath, const char* authKey, bool useTls);
 
-    /** Register the message callback once (before the first connectWs). */
-    void setUp();
-
     /**
      * Use this PEM CA certificate to check the server when TLS is on, instead of
      * the certificates stored on the board. `pem` must stay valid. Certificate
@@ -76,7 +73,6 @@ private:
     WiFiClient plainTransport;
     WiFiSSLClient tlsTransport;
     WsClient ws;
-    bool wasOpen = false;
 
     // FIFO command inbox: ws.poll() can dispatch several frames in one call (e.g.
     // after a reconnect), so a single slot would drop all but the last command.

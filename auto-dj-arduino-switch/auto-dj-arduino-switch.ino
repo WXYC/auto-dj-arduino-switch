@@ -86,7 +86,6 @@ void setup() {
     relayMonitor.setUp();
     buttonMonitor.setUp();
     wifiManager.setUp();
-    mgmt.setUp();  // register auth header + callbacks once
 
     if (wifiManager.isConnected() && mgmt.connectWs()) {
         reconnectCount++;
