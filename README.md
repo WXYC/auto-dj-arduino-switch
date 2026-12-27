@@ -60,12 +60,12 @@ See [enclosure/README.md](enclosure/README.md) for build instructions, BOM, and 
 
 ## Required Libraries
 
-Install via Arduino Library Manager:
+Install these versions via Arduino Library Manager. CI builds with the same ones, pinned in [`sketch.yaml`](auto-dj-arduino-switch/sketch.yaml).
 
 | Library | Version | Purpose |
 |---------|---------|---------|
-| ArduinoHttpClient | latest | HTTP GET/POST requests |
-| ArduinoJson | v7+ | JSON parsing with filter documents |
+| ArduinoHttpClient | 0.6.2 | HTTP GET/POST requests |
+| ArduinoJson | 7.1.0 | JSON assembly and parsing |
 
 The WiFi and WiFiSSLClient libraries are built into the Arduino Mbed OS GIGA board package. The WebSocket client is part of this repository (`ws_protocol` and `ws_client`), because the ArduinoWebsockets library does not support this board. Remove that library if you installed it for an earlier version.
 
@@ -73,7 +73,7 @@ The WiFi and WiFiSSLClient libraries are built into the Arduino Mbed OS GIGA boa
 
 ### 1. Install board support
 
-In Arduino IDE, install **Arduino Mbed OS GIGA Boards** via Boards Manager.
+In Arduino IDE, install **Arduino Mbed OS GIGA Boards** 4.6.0 via Boards Manager.
 
 ### 2. Register the Arduino's MAC address
 
@@ -143,7 +143,7 @@ Sketch modules are tested on desktop using GoogleTest with an Arduino shim layer
 | `ws_protocol.h` | RFC 6455 handshake, framing and protocol violations, using the RFC's published examples |
 | `ws_client.h` | Connection handling over a fake `Client`: partial reads and writes, timeouts, ping, close |
 
-`mgmt_client.cpp` is excluded from the desktop build because it needs the board's WiFi classes and random number generator. It only joins the tested modules above to the board, and holds the unused HTTP fallback.
+`mgmt_client.cpp` is excluded from the desktop tests because it needs the board's WiFi classes and random number generator. It only joins the tested modules above to the board, and holds the unused HTTP fallback.
 
 ```bash
 cmake -B test/build test/
@@ -152,6 +152,16 @@ cd test/build && ctest --output-on-failure
 ```
 
 Tests run automatically on push and PR via GitHub Actions (`.github/workflows/test.yml`).
+
+## Compiling from the Command Line
+
+GitHub Actions also compiles the whole sketch for the Giga R1 on every push to `main` and every PR into it. To run the same build locally, install [arduino-cli](https://arduino.github.io/arduino-cli/latest/installation/) (CI uses 1.6.1), create `secrets.h` as described in [Configure secrets](#3-configure-secrets), and run:
+
+```bash
+arduino-cli compile --profile giga auto-dj-arduino-switch
+```
+
+The `giga` profile in `sketch.yaml` pins the board package and libraries. The first build downloads them, which takes about 800 MB of disk space, and does not change what the Arduino IDE has installed. When you change a version there, change it in [Required Libraries](#required-libraries) too.
 
 ## Documentation
 
