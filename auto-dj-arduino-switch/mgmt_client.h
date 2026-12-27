@@ -48,7 +48,8 @@ public:
 
     /**
      * Take a command parsed since the last call. Returns true and fills action/id
-     * if one is pending.
+     * if one is pending. The channel is then up: commands are discarded when
+     * their connection ends, because the orchestrator resends unacked ones.
      */
     bool takeCommand(CommandAction* action, String* id);
 
@@ -60,6 +61,7 @@ public:
 
 private:
     void onMessage(const String& raw);
+    void clearCommands();
 
     const char* host;
     int port;

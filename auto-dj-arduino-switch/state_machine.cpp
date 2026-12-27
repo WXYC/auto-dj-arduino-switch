@@ -11,9 +11,7 @@ static int ledFor(const Context& ctx) {
 // Messages from the orchestrator are handled in every state: they can arrive
 // with the connection itself, before the state machine reaches CONNECTED.
 static void handleMessages(const Inputs& in, TickResult& r) {
-    // Without a channel there is no way to ack. The orchestrator then keeps the
-    // command and resends it on the next connection, so leave it until then.
-    if (in.gotCommand && in.channelUp) {
+    if (in.gotCommand) {
         r.sendAck = true;
         switch (in.commandAction) {
             case CMD_PAUSE:

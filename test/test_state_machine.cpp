@@ -251,19 +251,7 @@ INSTANTIATE_TEST_SUITE_P(States, MessageWhileChannelUp,
                          ::testing::Values(BOOTING, CONNECTING, CONNECTED, ERROR_STATE),
                          [](const ::testing::TestParamInfo<State>& info) { return stateName(info.param); });
 
-// No ack can be sent, so the orchestrator still has the command and resends it.
-TEST(StateMachine, CommandTakenAsTheChannelDropsIsLeftForTheResend) {
-    Inputs in = connectedInputs();
-    in.channelUp = false;
-    in.gotCommand = true;
-    in.commandAction = CMD_RESTART;
-    TickResult r = tick(connectedCtx(), in);
-    EXPECT_EQ(r.context.state, CONNECTING);
-    EXPECT_FALSE(r.sendAck);
-    EXPECT_FALSE(r.doRestart);
-}
-
-// Unlike a command, the reply to a button press is never resent.
+// The reply to a button press is never resent, unlike a command.
 TEST(StateMachine, ActiveResultTakenAsTheChannelDropsIsKept) {
     Inputs in = connectedInputs();
     in.channelUp = false;

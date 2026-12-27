@@ -132,7 +132,7 @@ To rotate the key, update both:
 
 Sketch modules are tested on desktop using GoogleTest with an Arduino shim layer. No Arduino hardware or SDK required. The shim provides `String`, `Print`, `Stream`, `Client`, GPIO stubs, and controllable `millis()`. The real ArduinoJson library is compiled against the shim via CMake FetchContent.
 
-**147 tests** cover:
+**146 tests** cover:
 
 | Module | Technique |
 |--------|-----------|
