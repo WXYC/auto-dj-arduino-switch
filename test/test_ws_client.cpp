@@ -1,7 +1,6 @@
 #include <gtest/gtest.h>
 #include <string>
 #include <vector>
-// After the standard headers: the shim defines min and max as macros.
 #include <Arduino.h>
 #include "fake_client.h"
 #include "test_helpers.h"
