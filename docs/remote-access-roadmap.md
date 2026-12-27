@@ -630,7 +630,7 @@ With the addition of WebSocket and AzuraCast relay, **Backend-Service** or a **s
 | **Server** | HTTP fallback endpoints (`/api/auto-dj/heartbeat`, `/api/auto-dj/commands`) |
 | **Server** | Persistent command queue (database table or in-memory with TTL) |
 | **Server** | Admin API for viewing status and issuing commands |
-| **Arduino libraries** | Add `ArduinoWebsockets` (Gil Maimon) or equivalent |
+| **Arduino** | WebSocket client |
 
 ---
 

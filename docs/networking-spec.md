@@ -564,7 +564,7 @@ unsigned long NetworkManager::getTime() {
 
 ### 3.6 WebSocket: Management Channel
 
-**Status**: Planned (Phase 3)
+**Status**: Implemented over WiFi in `ws_protocol`, `ws_client` and `mgmt_client`. See [Section 3.6.6](#366-client-implementation). Ethernet, the HTTP fallback, error reports and the now-playing relay described below are not implemented in the firmware.
 
 The WebSocket management channel provides real-time bidirectional communication between the Arduino and the management server. It carries heartbeats, commands, acknowledgments, now-playing relay data, and error reports.
 
@@ -818,7 +818,19 @@ The `result` field is an optional extension to the `AutoDJAck` schema. It is pre
 NAT gateways and campus firewalls kill idle TCP connections, typically after 60-300 seconds. The WebSocket must stay active:
 
 - **Heartbeat interval (30s)** acts as an application-level keepalive. The server expects a heartbeat at least this often; absence triggers a "device offline" alert.
-- **WebSocket ping/pong frames** as a transport-level keepalive. Most WebSocket libraries handle these automatically. If the server doesn't receive a pong within 10 seconds, it considers the connection dead.
+- **WebSocket ping/pong frames** as a transport-level keepalive. The orchestrator pings every `WS_PING_INTERVAL_MS` (15 seconds by default) and closes a connection that has not answered by the next ping. The Arduino answers each ping from `loop()`.
+- **Idle timeout** on the Arduino. If nothing at all arrives for `WS_IDLE_TIMEOUT_MS` (45 seconds, three missed pings), the Arduino drops the connection and reconnects. Data already waiting is read first, so a long pause in `loop()` does not count as silence.
+
+#### 3.6.6 Client Implementation
+
+The firmware has its own RFC 6455 client, because `ArduinoWebsockets` does not support the Giga R1 ([#57](https://github.com/WXYC/auto-dj-arduino-switch/issues/57)). `ws_protocol` is pure protocol code, `ws_client` runs it over any Arduino `Client`, and `mgmt_client` supplies the WiFi or TLS client.
+
+- **Handshake:** sends `Host` and `X-Auto-DJ-Key`, uses a random `Sec-WebSocket-Key`, and checks `Sec-WebSocket-Accept`. It requests no extension or subprotocol and refuses a response that names one.
+- **Sending:** each message is one masked text frame with a new mask from the board's hardware random number generator. Output that the network does not accept at once is sent from later `loop()` iterations.
+- **Receiving:** joins fragments and accepts control frames between them. Messages are limited to 2,048 bytes.
+- **Protocol violations:** close the connection with status 1002, 1003 for binary messages, 1007 for invalid UTF-8, or 1009 for messages that are too long.
+- **Reconnecting:** unsent output is discarded when a connection ends, so a button press is never sent twice. A press that was lost this way must be repeated by the operator.
+- **TLS:** connects by hostname with certificate checking on. `MgmtClient::setCaCertificate()` supplies a CA certificate; without one, the certificates stored on the board are used. The Giga board package does not check certificate expiry dates. TLS has not been tried on a board yet ([#43](https://github.com/WXYC/auto-dj-arduino-switch/issues/43)).
 
 ### 3.7 HTTP Fallback: Management Polling (WiFi)
 
@@ -945,7 +957,7 @@ stateDiagram-v2
 
 #### 3.9.3 Why Direct (Not Relayed)
 
-The original design (see [Appendix B](#appendix-b-azuracast-centrifugo-integration-details)) assumed the Arduino could not subscribe to Centrifugo directly, requiring the management server to act as a relay. This assumption was wrong: AzuraCast's Centrifugo endpoint uses standard WebSocket with a simple JSON subscription message and no authentication. The Arduino can connect directly using the [`ArduinoWebsockets`](https://github.com/gilmaimon/ArduinoWebsockets) library.
+The original design (see [Appendix B](#appendix-b-azuracast-centrifugo-integration-details)) assumed the Arduino could not subscribe to Centrifugo directly, requiring the management server to act as a relay. This assumption was wrong: AzuraCast's Centrifugo endpoint uses standard WebSocket with a simple JSON subscription message and no authentication. The Arduino could connect directly with its own WebSocket client ([Section 3.6.6](#366-client-implementation)).
 
 Direct subscription is simpler:
 
@@ -2381,7 +2393,7 @@ flowchart TD
 |-----------|--------|
 | **Arduino** | New `management_client.h/.cpp` |
 | **Server** | WebSocket endpoint, HTTP fallback endpoints, command queue, admin API |
-| **Arduino libraries** | Add `ArduinoWebsockets` (Gil Maimon) or equivalent |
+| **Arduino** | WebSocket client in `ws_protocol` and `ws_client` |
 
 ### 7.5 Phase 4: Remote Credential Rotation
 
@@ -2537,7 +2549,7 @@ flowchart LR
 
 10. ~~**Centrifugo authentication:**~~ **Resolved.** The now-playing WebSocket endpoint (`/api/live/nowplaying/websocket`) is public -- no authentication token is required ([source](https://www.azuracast.com/docs/developers/now-playing-data/)). The Arduino subscribes by sending `{"subs": {"station:<shortcode>": {}}}` after connecting. This eliminates the need for the management server as a relay for the now-playing feed. See [Section 3.9](#39-azuracast-centrifugo-direct-websocket).
 
-11. **Centrifugo reconnection:** The Arduino must handle WebSocket reconnection itself (the `ArduinoWebsockets` library does not have built-in reconnection with backoff). Implement exponential backoff in the `AzuraCastClient` -- e.g., 1s, 2s, 4s, 8s, capped at 60s. During reconnection, fall back to HTTP polling. The `recover: true` subscription flag tells Centrifugo to replay missed messages on reconnect ([source](https://gist.github.com/Moonbase59/d42f411e10aff6dc58694699010307aa)).
+11. **Centrifugo reconnection:** The Arduino must handle WebSocket reconnection itself (`WsClient` does not reconnect by itself). Implement exponential backoff in the `AzuraCastClient` -- e.g., 1s, 2s, 4s, 8s, capped at 60s. During reconnection, fall back to HTTP polling. The `recover: true` subscription flag tells Centrifugo to replay missed messages on reconnect ([source](https://gist.github.com/Moonbase59/d42f411e10aff6dc58694699010307aa)).
 
 12. **Backend-Service `show_id` tracking:** Does Backend-Service track the active show per DJ internally (so the orchestrator doesn't need to pass `show_id` on every `POST /flowsheet` call), or does the orchestrator need to include it? The current `api.yaml` schema for `FlowsheetCreateSongFreeform` does not include `show_id`, which suggests the server tracks it.
 
