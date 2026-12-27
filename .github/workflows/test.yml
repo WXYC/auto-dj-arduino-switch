@@ -26,3 +26,33 @@ jobs:
 
       - name: Run tests
         run: cd test/build && ctest --output-on-failure
+
+  firmware:
+    runs-on: ubuntu-latest
+    env:
+      ARDUINO_CLI_VERSION: 1.6.1
+      ARDUINO_CLI_SHA256: dfc19ec8da960ac5ab8b527a8964ce1ba9252b29bf025971c496efc3294f24c4
+    steps:
+      - uses: actions/checkout@v4
+
+      # The board package and libraries are pinned in sketch.yaml. A cached
+      # archive is used only if it matches the checksum in Arduino's index.
+      - name: Cache Arduino downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.arduino15/staging
+          key: arduino-${{ runner.os }}-${{ hashFiles('auto-dj-arduino-switch/sketch.yaml') }}
+
+      - name: Install arduino-cli
+        run: |
+          archive="arduino-cli_${ARDUINO_CLI_VERSION}_Linux_64bit.tar.gz"
+          curl -fsSLO "https://github.com/arduino/arduino-cli/releases/download/v${ARDUINO_CLI_VERSION}/${archive}"
+          echo "${ARDUINO_CLI_SHA256}  ${archive}" | sha256sum --check
+          mkdir -p .arduino/bin
+          tar -xzf "$archive" -C .arduino/bin arduino-cli
+
+      - name: Use placeholder secrets
+        run: cp auto-dj-arduino-switch/secrets.h.example auto-dj-arduino-switch/secrets.h
+
+      - name: Compile for the Giga R1
+        run: .arduino/bin/arduino-cli compile --profile giga --warnings all auto-dj-arduino-switch

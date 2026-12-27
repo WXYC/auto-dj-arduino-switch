@@ -1,0 +1,12 @@
+# Pinned versions for command-line and CI builds: arduino-cli compile --profile giga
+# Arduino IDE users install the versions listed in the README instead.
+profiles:
+  giga:
+    fqbn: arduino:mbed_giga:giga
+    platforms:
+      - platform: arduino:mbed_giga (4.6.0)
+    libraries:
+      - ArduinoHttpClient (0.6.2)
+      - ArduinoJson (7.1.0)
+
+default_profile: giga

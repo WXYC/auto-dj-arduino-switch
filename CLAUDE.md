@@ -9,7 +9,7 @@ auto-dj-arduino-switch/   Arduino sketch (firmware)
 test/                     Desktop tests (GoogleTest + Arduino shim)
 enclosure/                3D-printed enclosure (OpenSCAD + Python tools)
 docs/                     Specifications and reference docs
-.github/workflows/        CI (desktop tests on push/PR)
+.github/workflows/        CI (desktop tests and firmware compile on push/PR)
 ```
 
 ## Firmware (`auto-dj-arduino-switch/`)
@@ -30,9 +30,10 @@ docs/                     Specifications and reference docs
 | `mgmt_protocol.h/.cpp` | **Pure** management-channel JSON: heartbeat/button_toggle/ack assembly, command/ack-result parse (desktop-tested) |
 | `ws_protocol.h/.cpp` | **Pure** RFC 6455 client protocol: handshake, frame encoding, incremental frame decoding (desktop-tested) |
 | `ws_client.h/.cpp` | WebSocket connection over any Arduino `Client`: buffering, ping/pong, close, timeouts (desktop-tested with a fake `Client`) |
-| `mgmt_client.h/.cpp` | I/O wrapper: joins `ws_client` and `mgmt_protocol` to the board's WiFi, TLS and random number generator. **Not CI-compiled** (needs the board package) |
+| `mgmt_client.h/.cpp` | I/O wrapper: joins `ws_client` and `mgmt_protocol` to the board's WiFi, TLS and random number generator. Compiled in CI, not covered by the desktop tests |
 | `wifi_manager.h/.cpp` | WiFi connection management |
 | `config.h` | All compile-time constants |
+| `sketch.yaml` | Pinned board package and library versions for arduino-cli and CI |
 
 ## Testing
 
@@ -44,9 +45,15 @@ cmake --build test/build
 cd test/build && ctest --output-on-failure
 ```
 
-CI runs on every push/PR to `main` via `.github/workflows/test.yml`.
+CI runs these on every push/PR to `main` via `.github/workflows/test.yml`. A second job, `firmware`, compiles the whole sketch for the Giga R1, including `mgmt_client.cpp` and the `.ino`. Run the same build locally with arduino-cli after copying `secrets.h.example` to `secrets.h`:
 
-When adding new pure logic, put it in `state_machine.h`, `mgmt_protocol.h` or `ws_protocol.h` so it can be tested on desktop. I/O-performing code stays in the `.ino` and `mgmt_client`. **`mgmt_client.cpp` is deliberately excluded from the CMake build** (it needs the board's WiFi and random number classes); keep message logic in `mgmt_protocol` and connection logic in `ws_client` so that costs little coverage, and never include `mgmt_client.h` from `state_machine.h` / `button_monitor.h`.
+```bash
+arduino-cli compile --profile giga auto-dj-arduino-switch
+```
+
+A clean compile does not show that the firmware works on a board. Keep ArduinoJson at the same version in `sketch.yaml`, `test/CMakeLists.txt` and the README.
+
+When adding new pure logic, put it in `state_machine.h`, `mgmt_protocol.h` or `ws_protocol.h` so it can be tested on desktop. I/O-performing code stays in the `.ino` and `mgmt_client`. **`mgmt_client.cpp` is deliberately excluded from the CMake build** (it needs the board's WiFi and random number classes); CI only compiles it, so keep message logic in `mgmt_protocol` and connection logic in `ws_client`, and never include `mgmt_client.h` from `state_machine.h` / `button_monitor.h`.
 
 ## Enclosure (`enclosure/`)
 

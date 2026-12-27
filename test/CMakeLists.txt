@@ -104,7 +104,8 @@ target_link_libraries(ws_client PUBLIC arduino_shim)
 
 # NOTE: mgmt_client.cpp is excluded -- it needs the board's WiFi classes and
 # random number generator. Message assembly/parsing (mgmt_protocol) and the
-# WebSocket client (ws_client) are tested above; mgmt_client only joins them.
+# WebSocket client (ws_client) are tested above; mgmt_client only joins them,
+# and the firmware CI job compiles it.
 
 # ========== Tests ==========
 
